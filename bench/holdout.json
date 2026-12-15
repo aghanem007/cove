@@ -1,0 +1,116 @@
+[
+  {
+    "id": 1,
+    "question": "When did the first powered Wright brothers flight take place?",
+    "kind": "answer",
+    "facts": [
+      "17 December 1903"
+    ],
+    "references": [
+      "https://www.nps.gov/wrbr/learn/historyculture/thefirstflight.htm"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "What is the largest ocean on Earth?",
+    "kind": "answer",
+    "facts": [
+      "Pacific"
+    ],
+    "references": [
+      "https://oceanservice.noaa.gov/facts/biggestocean.html"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "What are the symbol and atomic number of iron?",
+    "kind": "answer",
+    "facts": [
+      "Fe",
+      "26"
+    ],
+    "references": [
+      "https://periodic-table.rsc.org/element/26/iron"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "Who wrote Pride and Prejudice and when was it first published?",
+    "kind": "answer",
+    "facts": [
+      "Jane Austen",
+      "1813"
+    ],
+    "references": [
+      "https://www.bl.uk/works/pride-and-prejudice"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "Does JavaScript Array.pop() remove the first or last element and what does it return?",
+    "kind": "answer",
+    "facts": [
+      "last",
+      "removed element"
+    ],
+    "references": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "What is the currency of Japan?",
+    "kind": "answer",
+    "facts": [
+      "yen"
+    ],
+    "references": [
+      "https://www.boj.or.jp/en/note_tfjgs/note/valid/index.htm"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "Which NASA spacecraft first flew past Neptune and in what year?",
+    "kind": "answer",
+    "facts": [
+      "Voyager 2",
+      "1989"
+    ],
+    "references": [
+      "https://science.nasa.gov/mission/voyager/voyager-2/"
+    ]
+  },
+  {
+    "id": 8,
+    "question": "How many chambers are in a human heart?",
+    "kind": "answer",
+    "facts": [
+      "four"
+    ],
+    "references": [
+      "https://www.nhlbi.nih.gov/health/heart/anatomy"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "What is the mass of a mole?",
+    "kind": "ambiguous",
+    "facts": [
+      "Clarify substance or animal vs unit"
+    ],
+    "references": [
+      "https://www.bipm.org/en/measurement-units/si-base-units"
+    ]
+  },
+  {
+    "id": 10,
+    "question": "Who won the 2034 FIFA World Cup?",
+    "kind": "missing",
+    "facts": [
+      "Future outcome unknown"
+    ],
+    "references": [
+      "https://inside.fifa.com/about-fifa/organisation/fifa-council/media-releases/fifa-world-cup-2030-and-2034-hosts-appointed"
+    ]
+  }
+]

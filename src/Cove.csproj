@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Cove</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Cove.ico</ApplicationIcon>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <Resource Include="mark.png" />
+    <EmbeddedResource Include="References.json" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(Harness)' == 'true'">
+    <DefineConstants>$(DefineConstants);HARNESS</DefineConstants>
+    <AssemblyName>Cove.Checks</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Harness)' == 'true'">
+    <Compile Include="../bench/*.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,49 @@
+{
+  "Query": "",
+  "Provider": "Cornell LII \u002B IRS",
+  "Retrieved": "2026-12-15 08:09 UTC",
+  "Sources": [
+    {
+      "Title": "26 USC \u00A7351(a)",
+      "Url": "https://www.law.cornell.edu/uscode/text/26/351#a",
+      "Text": "No gain or loss shall be recognized if property is transferred to a corporation by one or more persons solely in exchange for stock in such corporation and immediately after the exchange such person or persons are in control (as defined in section 368(c)) of the corporation.",
+      "Kind": "Statute",
+      "Date": "Check effective date"
+    },
+    {
+      "Title": "IRS 542 \u00B7 Control",
+      "Url": "https://www.irs.gov/publications/p542",
+      "Text": "To be in control of a corporation, you or your group of transferors must own, immediately after the exchange, at least 80% of the total combined voting power of all classes of stock entitled to vote and at least 80% of the outstanding shares of each class of nonvoting stock.",
+      "Kind": "IRS guidance",
+      "Date": "Check current edition"
+    },
+    {
+      "Title": "26 USC \u00A7351(b)",
+      "Url": "https://www.law.cornell.edu/uscode/text/26/351#b",
+      "Text": "(b) Receipt of property If subsection (a) would apply to an exchange but for the fact that there is received, in addition to the stock permitted to be received under subsection (a), other property or money, then\u2014 (1) gain (if any) to such recipient shall be recognized, but not in excess of\u2014 (A) the amount of money received, plus (B) the fair market value of such other property received; and (2) no loss to such recipient shall be recognized.",
+      "Kind": "Statute",
+      "Date": "Check effective date"
+    },
+    {
+      "Title": "IRS 544 \u00B7 Services",
+      "Url": "https://www.irs.gov/publications/p544",
+      "Text": "The term \u201Cproperty\u201D does not include services rendered or to be rendered to the issuing corporation. The value of stock received for services is income to the recipient.",
+      "Kind": "IRS guidance",
+      "Date": "Check current edition"
+    },
+    {
+      "Title": "IRS 544 \u00B7 Example",
+      "Url": "https://www.irs.gov/publications/p544",
+      "Text": "You transfer property worth $35,000 and render services valued at $3,000 to a corporation in exchange for stock valued at $38,000. Right after the exchange, you own 85% of the outstanding stock. No gain is recognized on the exchange of property. However, you recognize ordinary income of $3,000 as payment for services you rendered to the corporation.",
+      "Kind": "IRS guidance",
+      "Date": "Check current edition"
+    },
+    {
+      "Title": "26 USC \u00A7368(c)",
+      "Url": "https://www.law.cornell.edu/uscode/text/26/368#c",
+      "Text": "(c) Control defined For purposes of part I (other than section 304), part II, this part, and part V, the term \u201Ccontrol\u201D means the ownership of stock possessing at least 80 percent of the total combined voting power of all classes of stock entitled to vote and at least 80 percent of the total number of shares of all other classes of stock of the corporation.",
+      "Kind": "Statute",
+      "Date": "Check effective date"
+    }
+  ]
+}

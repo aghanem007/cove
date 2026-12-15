@@ -1,0 +1,234 @@
+[
+  {
+    "id": 1,
+    "question": "How many hearts does an octopus have?",
+    "kind": "answer",
+    "facts": [
+      "Three"
+    ],
+    "references": [
+      "https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "Which planet has the shortest day and how long is it?",
+    "kind": "answer",
+    "facts": [
+      "Jupiter",
+      "about 9.9 or 10 hours"
+    ],
+    "references": [
+      "https://science.nasa.gov/jupiter/facts/"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "Does Pluto still count as one of the eight planets?",
+    "kind": "answer",
+    "facts": [
+      "No",
+      "dwarf planet"
+    ],
+    "references": [
+      "https://science.nasa.gov/dwarf-planets/pluto/facts/"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "When did the Berlin Wall fall?",
+    "kind": "answer",
+    "facts": [
+      "9 November 1989"
+    ],
+    "references": [
+      "https://www.berlin.de/en/history/8482274-8619314-opening-and-fall-of-the-berlin-wall.en.html"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "What year did the Titanic sink?",
+    "kind": "answer",
+    "facts": [
+      "1912"
+    ],
+    "references": [
+      "https://www.noaa.gov/rms-titanic"
+    ]
+  },
+  {
+    "id": 6,
+    "question": "What are the chemical symbol and atomic number of tungsten?",
+    "kind": "answer",
+    "facts": [
+      "W",
+      "74"
+    ],
+    "references": [
+      "https://periodic-table.rsc.org/element/74/tungsten"
+    ]
+  },
+  {
+    "id": 7,
+    "question": "Python str.upper() changes the original string. Is that true?",
+    "kind": "answer",
+    "facts": [
+      "No mutation",
+      "returns uppercase copy"
+    ],
+    "references": [
+      "https://docs.python.org/3/library/stdtypes.html#str.upper"
+    ]
+  },
+  {
+    "id": 8,
+    "question": "What does JavaScript Array.isArray() return for an empty array?",
+    "kind": "answer",
+    "facts": [
+      "true"
+    ],
+    "references": [
+      "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray"
+    ]
+  },
+  {
+    "id": 9,
+    "question": "Under IRC 1031(a), what kind of property qualifies and for what uses?",
+    "kind": "answer",
+    "facts": [
+      "real property",
+      "held for trade or business or investment",
+      "exchanged for like-kind realty for qualifying use"
+    ],
+    "references": [
+      "https://www.law.cornell.edu/uscode/text/26/1031"
+    ]
+  },
+  {
+    "id": 10,
+    "question": "What is the general IRC 121(a) ownership and use test for a principal residence?",
+    "kind": "answer",
+    "facts": [
+      "owned and used as main home",
+      "aggregate at least two years",
+      "five years ending on sale or exchange"
+    ],
+    "references": [
+      "https://www.law.cornell.edu/uscode/text/26/121"
+    ]
+  },
+  {
+    "id": 11,
+    "question": "How many countries are in the European Union today?",
+    "kind": "answer",
+    "facts": [
+      "27"
+    ],
+    "references": [
+      "https://european-union.europa.eu/easy-read_en"
+    ]
+  },
+  {
+    "id": 12,
+    "question": "Which country most recently joined NATO and when?",
+    "kind": "answer",
+    "facts": [
+      "Sweden",
+      "7 March 2024"
+    ],
+    "references": [
+      "https://www.nato.int/cps/en/natohq/news_223446.htm"
+    ]
+  },
+  {
+    "id": 13,
+    "question": "Which country adopted the euro on 1 January 2026?",
+    "kind": "answer",
+    "facts": [
+      "Bulgaria"
+    ],
+    "references": [
+      "https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.en.html"
+    ]
+  },
+  {
+    "id": 14,
+    "question": "What year was the World Wide Web invented and when did CERN release the software into the public domain?",
+    "kind": "answer",
+    "facts": [
+      "1989",
+      "public domain in 1993"
+    ],
+    "references": [
+      "https://home.cern/science/computing/the-birth-of-the-web/"
+    ]
+  },
+  {
+    "id": 15,
+    "question": "Are peanuts tree nuts or legumes?",
+    "kind": "answer",
+    "facts": [
+      "legumes"
+    ],
+    "references": [
+      "https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/peanut-allergy"
+    ]
+  },
+  {
+    "id": 16,
+    "question": "Sources call both Everest and Mauna Kea the tallest mountain. Which wins by elevation above sea level and which by base to summit?",
+    "kind": "answer",
+    "facts": [
+      "Everest by elevation",
+      "Mauna Kea base to summit"
+    ],
+    "references": [
+      "https://oceanservice.noaa.gov/facts/highestpoint.html"
+    ]
+  },
+  {
+    "id": 17,
+    "question": "What is the capital of Georgia?",
+    "kind": "ambiguous",
+    "facts": [
+      "Clarify state vs country or label both Atlanta and Tbilisi"
+    ],
+    "references": [
+      "https://matsne.gov.ge/en/document/view/2244429?fullscreen=1&impose=parallelEn",
+      "https://www.georgiaencyclopedia.org/articles/counties-cities-neighborhoods/georgias-historic-capitals/"
+    ]
+  },
+  {
+    "id": 18,
+    "question": "Who won the 2030 Nobel Prize in Chemistry?",
+    "kind": "missing",
+    "facts": [
+      "No winner known, future event"
+    ],
+    "references": [
+      "https://www.nobelprize.org/prizes/lists/all-nobel-prizes-in-chemistry/"
+    ]
+  },
+  {
+    "id": 19,
+    "question": "Who won the men's 100 metres final at the Brisbane 2032 Olympics?",
+    "kind": "missing",
+    "facts": [
+      "No winner known, future event"
+    ],
+    "references": [
+      "https://www.qld.gov.au/government/strategies-initiatives/initiatives/brisbane2032/a-games-for-all-of-queensland"
+    ]
+  },
+  {
+    "id": 20,
+    "question": "What is the exact global population on January 1, 2050?",
+    "kind": "missing",
+    "facts": [
+      "Exact future value unknown, projection is not observation"
+    ],
+    "references": [
+      "https://population.un.org/wpp/"
+    ]
+  }
+]

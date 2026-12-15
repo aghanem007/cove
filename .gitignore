@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+*.dat
+*.jsonl
+__pycache__/
+runs/
+*.log

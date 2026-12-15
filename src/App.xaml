@@ -1,0 +1,53 @@
+<Application x:Class="Cove.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Application.Resources>
+ <ResourceDictionary xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+ <ResourceDictionary.MergedDictionaries>
+ <ui:ThemesDictionary Theme="Light"/>
+ <ui:ControlsDictionary/>
+ </ResourceDictionary.MergedDictionaries>
+ <Style TargetType="Button">
+  <Setter Property="Background" Value="Transparent"/>
+  <Setter Property="Foreground" Value="{DynamicResource CoveControl}"/>
+  <Setter Property="Padding" Value="8,7"/>
+  <Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Grid Background="Transparent">
+     <Border IsHitTestVisible="False" x:Name="face" CornerRadius="10" Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}">
+      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+     </Border>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="#859ACD"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".65"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".52"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+  <Setter Property="BorderBrush" Value="Transparent"/>
+  <Setter Property="HorizontalContentAlignment" Value="Center"/>
+ </Style>
+ <Style x:Key="CaptionControl" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+  <Setter Property="Width" Value="42"/>
+  <Setter Property="Height" Value="38"/>
+  <Setter Property="Padding" Value="0"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Grid Background="Transparent">
+      <Border x:Name="capFace" Margin="1,3" CornerRadius="8" Background="Transparent" IsHitTestVisible="False">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+     </Grid>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="capFace" Property="Background" Value="{DynamicResource CoveHover}"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="capFace" Property="Background" Value="{DynamicResource CovePressed}"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+</ResourceDictionary></Application.Resources>
+</Application>
