@@ -38,15 +38,23 @@ Terra (optional Windows add-on)
 ------------------------------
 
 Select **Open Terra** or press **Ctrl+Alt+Space** while Cove is running.
-With Windows speech recognition available, the small orb starts listening
-immediately. A green dot indicates an active microphone. Click the orb to
-expand it, drag it to move it, or right-click it to toggle the microphone.
+With Windows speech recognition available, the orb starts listening
+immediately at the top center of the primary display. Right-click the orb
+to toggle the microphone or drag to reposition it. Click it to read the
+session, type a reply or change providers. If speech is unavailable,
+Terra opens the typing panel instead.
 
 **Spoken commands run automatically** after a 1.8-second pause. During
-the pause select **Cancel** or say “stop”. Editing the transcript stops
-automatic submission. Typed requests require **Send** or **Enter**.
-Terra shows the result briefly, then returns to the orb and continues
-listening unless muted. Expand it to read the session or close it with ×.
+the pause, click the square stop button or say “stop” to cancel. Opening
+the panel pauses the draft for editing. Typed requests require **Send**
+or **Enter**. The stop button interrupts a running task and ends the
+session when idle.
+
+Short replies appear below the orb. Longer replies and managed input
+requests appear beside the active window when space permits, otherwise
+near the lower right. These captions let clicks pass through to the
+desktop. Click the orb to see the full message and answer a request.
+Terra keeps listening between tasks unless muted.
 
 Switch providers at the top of the panel. Switching ends the current
 session and clears the panel and unsent input. Each new Terra session

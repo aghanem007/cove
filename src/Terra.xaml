@@ -1,13 +1,73 @@
 <Window x:Class="Cove.Terra" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Terra — Cove" xmlns:c="clr-namespace:Cove" Width="340" Height="410" ShowActivated="False"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Terra — Cove" xmlns:c="clr-namespace:Cove" Width="340" Height="90" ShowActivated="False"
  WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
  Topmost="True" ShowInTaskbar="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
  Foreground="{DynamicResource CoveText}" PreviewKeyDown="OnKey" UseLayoutRounding="True">
- <c:Glass x:Name="Surface" Background="{DynamicResource CoveGlass}" CornerRadius="22" Padding="4">
+ <Grid x:Name="Root">
+  <StackPanel x:Name="Voice" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,3,0,0">
+   <Button x:Name="Orb" Width="52" Height="52" Padding="0" Panel.ZIndex="1" HorizontalAlignment="Center"
+           Click="Cycle" PreviewMouseRightButtonUp="RightClick" PreviewMouseLeftButtonDown="Grab" PreviewMouseMove="MoveOrb"
+           ToolTip="Open Terra" AutomationProperties.Name="Open Terra session">
+    <Button.Template>
+     <ControlTemplate TargetType="Button">
+      <ContentPresenter/>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Opacity" Value=".92"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".78"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Button.Template>
+    <Grid>
+     <Ellipse Fill="#EB171922">
+      <Ellipse.Effect><DropShadowEffect BlurRadius="6" ShadowDepth="2" Opacity=".42"/></Ellipse.Effect>
+     </Ellipse>
+     <c:Glass CornerRadius="26">
+      <c:Glass.Background>
+       <LinearGradientBrush StartPoint=".1,1" EndPoint=".85,0">
+        <GradientStop Color="#B998B5ED" Offset="0"/>
+        <GradientStop Color="#C0363D52" Offset=".35"/>
+        <GradientStop Color="#CA2B2B34" Offset=".62"/>
+        <GradientStop Color="#ADECB983" Offset="1"/>
+       </LinearGradientBrush>
+      </c:Glass.Background>
+      <Image x:Name="OrbMark" Width="42" Height="42" RenderTransformOrigin=".5,.5"
+             Source="mark.png" RenderOptions.BitmapScalingMode="HighQuality">
+       <Image.RenderTransform><ScaleTransform x:Name="Pulse"/></Image.RenderTransform>
+      </Image>
+     </c:Glass>
+    </Grid>
+   </Button>
+   <Border x:Name="Pill" HorizontalAlignment="Center" Margin="0,-5,0,0" Height="30" CornerRadius="15"
+           Background="#F02C2D32" BorderThickness="1" BorderBrush="#35FFFFFF" Padding="11,0,3,0">
+    <Border.Effect><DropShadowEffect ShadowDepth="2" BlurRadius="6" Opacity=".45"/></Border.Effect>
+    <DockPanel LastChildFill="False" VerticalAlignment="Center">
+     <Button x:Name="VoiceStop" DockPanel.Dock="Right" Click="StopVoice" Width="22" Height="24" Padding="0"
+             Margin="6,0,0,0" ToolTip="End Terra session" AutomationProperties.Name="End Terra session">
+      <Button.Template>
+       <ControlTemplate TargetType="Button">
+        <Grid Background="Transparent">
+         <Ellipse x:Name="Face" Width="18" Height="18" Fill="#FFF5F5F6"/>
+         <Rectangle Width="7" Height="7" RadiusX="1.3" RadiusY="1.3" Fill="#FF27272D"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Fill" Value="#FFFFBDA3"/></Trigger>
+         <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".6"/></Trigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate>
+      </Button.Template>
+     </Button>
+     <TextBlock x:Name="VoiceLabel" Text="{Binding Text, ElementName=Status}" VerticalAlignment="Center"
+                FontSize="13" MaxWidth="230" Foreground="White" TextTrimming="CharacterEllipsis"
+                AutomationProperties.LiveSetting="Polite" MouseLeftButtonDown="DragPanel"/>
+    </DockPanel>
+   </Border>
+  </StackPanel>
+ <c:Glass Visibility="Collapsed" x:Name="Surface" Background="{DynamicResource CoveGlass}" CornerRadius="22" Padding="4">
   <Grid>
    <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <DockPanel LastChildFill="True" MouseLeftButtonDown="DragPanel" Background="Transparent">
-    <Button x:Name="Orb" DockPanel.Dock="Left" Width="40" Height="40" Padding="0" Click="Cycle" PreviewMouseRightButtonUp="RightClick" PreviewMouseLeftButtonDown="Grab" PreviewMouseMove="MoveOrb" ToolTip="Switch size" AutomationProperties.Name="Switch Terra size">
+    <Button DockPanel.Dock="Left" Width="40" Height="40" Padding="0" Click="Cycle"
+            ToolTip="Return to compact view" AutomationProperties.Name="Return to compact view">
      <Grid Width="28" Height="28">
       <Path x:Name="Signal" RenderTransformOrigin=".5,.5" Style="{StaticResource Wave}" HorizontalAlignment="Center"/>
       <Ellipse x:Name="Listening" Width="6" Height="6" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="{DynamicResource CoveStatus}" Visibility="Collapsed"/>
@@ -59,4 +119,5 @@
    </Grid>
   </Grid>
  </c:Glass>
+ </Grid>
 </Window>

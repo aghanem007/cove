@@ -32,6 +32,7 @@ public partial class Shell
         }
         try
         {
+            await Terra.CheckOverlay(folder, Frame, Check);
             Check(models.ContainsKey(Favorites[0]), "4B installed");
             Check(Footer.IsVisible && !ChatTools.IsVisible, "home dock");
             if (Motion.Enabled)
