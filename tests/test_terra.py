@@ -1,67 +1,56 @@
+import io
+import json
+from pathlib import Path
 import unittest
 from unittest.mock import Mock, patch
 
 from src.Terra import bridge
 
 
+@patch.object(bridge, "emit")
 class TerraTests(unittest.TestCase):
-    def test_notepad_gets_no_filename_or_save_command(self):
-        window = dict(root_id="r", title="Untitled - Notepad", pid=1, active=True)
-        empty = {"ref": "@e2", "value": {"value": ""}, "text": {"value": ""}}
-        with (patch.object(bridge.subprocess, "Popen") as launch,
-              patch.object(bridge.time, "sleep"),
-              patch.object(bridge, "is_notepad", return_value=True),
-              patch.object(bridge, "windows", return_value=[window]),
-              patch.object(bridge, "editor", side_effect=[
-                  ("s", empty), ("next", {"value": {"value": "Hello"}})]),
-              patch.object(bridge, "request", return_value={"results": [{"dispatched": True}]}) as send,
-              patch.object(bridge.Path, "touch", side_effect=AssertionError)):
-            bridge.draft(None, "Hello")
-            self.assertEqual(len(launch.call_args.args[0]), 1)
-            send.assert_called_once_with(None, "/actions", json={"state_id": "s", "actions": [
-                {"action": "set_text", "target": {"ref": "@e2"}, "text": "Hello"}]})
+    def test_multiline_action_passes_through(self, emit):
+        api = Mock()
+        api.post.return_value.json.return_value = {"ok": True, "data": {"results": []}}
+        payload = {"state_id": "s", "actions": [{"action": "set_text", "target": {"ref": "@e1"},
+                   "text": "a\nb" * 500}]}
+        bridge.dispatch(api, "desktop", {"path": "/actions", "payload": json.dumps(payload)})
+        api.post.assert_called_once_with("/actions", json=payload)
 
-    def test_restored_document_without_new_tab_stops(self):
-        window = dict(root_id="r", title="Notes.txt - Notepad", pid=1)
-        with (patch.object(bridge.subprocess, "Popen"),
-              patch.object(bridge.time, "sleep"),
-              patch.object(bridge, "is_notepad", return_value=True),
-              patch.object(bridge, "windows", return_value=[window]),
-              patch.object(bridge, "snapshot", return_value={"outline": []}),
-              patch.object(bridge, "request") as send):
-            with self.assertRaisesRegex(RuntimeError, "New Tab"):
-                bridge.draft(None, "Hello")
-            send.assert_not_called()
+    def test_no_automatic_retry(self, emit):
+        api = Mock()
+        api.post.return_value.json.return_value = {"ok": False, "error": "state_stale"}
+        with self.assertRaisesRegex(ValueError, "state_stale"):
+            bridge.dispatch(api, "desktop", {"path": "/actions", "payload": "{}"})
+        self.assertEqual(api.post.call_count, 1)
 
-    def test_reviews_show_exact_content(self):
-        for action, value, browser in [
-            ("visit", "https://example.org/path?q=a", "firefox"),
-            ("draft", "Hello from Cove", ""),
-        ]:
-            self.assertTrue(bridge.validate(dict(action=action, value=value, browser=browser)).endswith(value))
+    def test_visual_observation(self, emit):
+        api = Mock()
+        api.get.return_value.json.return_value = {"ok": True, "data": {"state": {
+            "header": {"state_id": "test"}, "image": {"media_type": "image/png", "base64": "AA=="}}}}
+        result = bridge.dispatch(api, "desktop", {"path": "/screenshot/", "payload": "{}"})
+        self.assertEqual(result["contentItems"][1]["imageUrl"], "data:image/png;base64,AA==")
 
-    def test_rejects_unsupported_input(self):
-        for action, value, browser in [
-            ("visit", "file:///help", "chrome"),
-            ("visit", "https://example.org@other.com", "chrome"),
-            ("visit", "https://example.org", "cmd"),
-            ("open", "powershell", ""),
-            ("draft", "one\ntwo", ""),
-            ("draft", "a" * 801, ""),
-            ("draft", "abc\u202edef", ""),
-        ]:
-            with self.subTest(value=value), self.assertRaises(ValueError):
-                bridge.validate(dict(action=action, value=value, browser=browser))
+    def test_no_fallback(self, emit):
+        with patch.object(bridge, "local") as local, self.assertRaises(RuntimeError):
+            bridge.managed({}, "hello")
+        local.assert_not_called()
 
-    def test_cancel_before_action(self):
-        with patch.object(bridge, "emit"), patch.object(bridge.sys, "stdin") as stream:
-            stream.readline.return_value = "stop\n"
-            with self.assertRaises(RuntimeError):
-                bridge.review("Open Notepad?")
+    def test_managed_lifecycle(self, emit):
+        settings = {"cli": str(Path(__file__).resolve()), "sandbox": "test", "runtime": "native"}
+        with (patch.object(bridge.threading, "Thread"),
+              patch.object(bridge.subprocess, "run") as run):
+            run.side_effect = [Mock(returncode=0, stdout=json.dumps({"data": data})) for data in
+                               ({}, {"status": "succeeded"}, {"final": {"message": "Done"}})]
+            bridge.managed(settings, "test")
+            self.assertEqual([c.args[0][2] for c in run.call_args_list], ["start", "status", "result"])
+            self.assertIn("--approve-tools", run.call_args_list[0].args[0])
+            emit.assert_called_with("answer", "succeeded · Done")
 
-    def test_editor_must_be_unambiguous(self):
-        doc = dict(role="document", actions=["set_text"], states=["visible"])
-        for outline in [[], [doc, doc], [dict(doc, role="titlebar")]]:
-            with patch.object(bridge, "request", return_value={"state": {"outline": outline}}):
-                with self.assertRaises(RuntimeError):
-                    bridge.editor(Mock(), "root")
+    def test_managed_stop(self, emit):
+        settings = {"cli": str(Path(__file__).resolve()), "sandbox": "test", "runtime": "codex"}
+        with (patch.object(bridge.sys, "stdin", io.StringIO("")),
+              patch.object(bridge.subprocess, "run", return_value=Mock(returncode=0)) as run):
+            bridge.managed(settings, "test")
+            self.assertEqual([c.args[0][2] for c in run.call_args_list], ["start", "stop"])
+            self.assertNotIn("--approve-tools", run.call_args_list[0].args[0])

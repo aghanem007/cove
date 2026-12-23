@@ -60,10 +60,8 @@ public partial class Terra : Window
     View view = View.Panel;
     SpeechRecognitionEngine? speech;
     Process? worker;
-    int controllerPid;
-    bool planning;
-    [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
-    bool reviewing, closed;
+    Process? sessionProcess;
+    bool asking, managed, closed;
     readonly DispatcherTimer idle = new() { Interval = TimeSpan.FromSeconds(40) };
     readonly string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Cove", "Terra.json");
 
@@ -106,7 +104,7 @@ public partial class Terra : Window
             speech.LoadGrammar(new DictationGrammar());
             speech.SpeechRecognized += (sender, e) => Dispatcher.InvokeAsync(() =>
             {
-                if (sender != speech || closed || e.Result.Confidence < .45) return;
+                if (sender != speech || closed || (worker == null && !Prompt.IsEnabled) || e.Result.Confidence < .45) return;
                 var words = e.Result.Text.Trim();
                 if (worker != null)
                 {
@@ -157,7 +155,7 @@ public partial class Terra : Window
         var right = Left + Width;
         var bottom = Top + Height;
         Width = view switch { View.Orb => 62, View.Bar => 354, _ => 406 };
-        Height = view == View.Panel ? 430 : 62;
+        Height = view == View.Panel ? 504 : 62;
         var area = SystemParameters.WorkArea;
         Left = Math.Clamp(right - Width, area.Left, Math.Max(area.Left, area.Right - Width));
         Top = Math.Clamp(bottom - Height, area.Top, Math.Max(area.Top, area.Bottom - Height));
@@ -192,119 +190,173 @@ public partial class Terra : Window
         if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && Prompt.IsFocused)
         {
             e.Handled = true;
-            if (worker == null) Send(s, e);
+            if (worker == null || asking) Send(s, e);
         }
     }
 
     void Cancel(object s, RoutedEventArgs e) => Halt();
+
+    void Disconnect()
+    {
+        var proc = sessionProcess;
+        sessionProcess = null;
+        if (proc == null) return;
+        try { proc.StandardInput.Close(); } catch (IOException) { }
+        _ = DisposeAfterExit(proc);
+    }
+
+    static async Task DisposeAfterExit(Process proc)
+    {
+        try { await proc.WaitForExitAsync(); }
+        finally { proc.Dispose(); }
+    }
+
     void Halt()
     {
-        if (worker == null) return;
-        try
+        if (worker == null) { Disconnect(); return; }
+        if (managed)
         {
-            if (!worker.HasExited)
+            Stop.IsEnabled = Submit.IsEnabled = Prompt.IsEnabled = false;
+            Status.Text = "Requesting stop…";
+            try { worker.StandardInput.Close(); } catch (IOException) { }
+            return;
+        }
+        try { if (!worker.HasExited) worker.Kill(entireProcessTree: true); }
+        catch (InvalidOperationException) { }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            if (!closed) Note("Could not confirm stop. Check the desktop.");
+            return;
+        }
+        worker = null;
+        Disconnect();
+        if (!closed) { Note("Stopped. The ChatGPT session ended."); Ready(); }
+    }
+
+    void SwitchMode(object sender, RoutedEventArgs e)
+    {
+        if (worker != null) return;
+        Disconnect();
+        managed = !managed;
+        Prompt.Clear();
+        Log.Children.Clear();
+        Log.Children.Add(Welcome);
+        Welcome.Visibility = Visibility.Visible;
+        Mode.Content = managed ? "Managed NOCA  ⇄" : "ChatGPT + NOCA  ⇄";
+        Disclosure.Text = managed
+            ? "Requests and screen data use the configured NOCA target and model."
+            : "Codex can see window content and screenshots and control your desktop.";
+        Help.Text = "Send starts desktop control. Use Stop to interrupt.";
+        Submit.IsEnabled = true;
+        if (managed)
+        {
+            try
             {
-                if (planning) worker.Kill(entireProcessTree: true);
-                else if (controllerPid > 0)
-                {
-                    using var controller = Process.GetProcessById(controllerPid);
-                    if (!controller.HasExited && controller.StartTime >= worker.StartTime) controller.Kill();
-                }
+                using var doc = JsonDocument.Parse(File.ReadAllBytes(config));
+                var settings = doc.RootElement.GetProperty("managed");
+                var target = settings.GetProperty("sandbox").GetString();
+                if (!File.Exists(settings.GetProperty("cli").GetString()) || string.IsNullOrWhiteSpace(target))
+                    throw new InvalidDataException();
+                Help.Text = $"Target · {target}. Each Send starts a managed task.";
+            }
+            catch (Exception)
+            {
+                Help.Text = "Setup needed. Configure the NOCA CLI, a linked sandbox and its model route in Terra settings.";
+                Disclosure.Text = @"%LOCALAPPDATA%\Cove\Terra.json · See the Cove README.";
+                Submit.IsEnabled = false;
             }
         }
-        catch (ArgumentException) { }
-        catch (InvalidOperationException) { }
-        catch (System.ComponentModel.Win32Exception) { }
-        worker = null;
-        if (!closed) { Note("Stopped. Steps already performed remain in place."); Ready(); }
+        Prompt.IsEnabled = Submit.IsEnabled;
+        if (Prompt.IsEnabled) Prompt.Focus();
     }
 
     void Ready()
     {
-        reviewing = false;
+        asking = false;
         Submit.Content = "Send";
-        Submit.IsEnabled = Prompt.IsEnabled = true;
+        Stop.IsEnabled = Mode.IsEnabled = Submit.IsEnabled = Prompt.IsEnabled = true;
         Stop.Visibility = Visibility.Collapsed;
         Status.Text = speech == null ? "Mic off" : "Listening · review before sending";
         Resize(View.Panel);
     }
 
+    Process Connect()
+    {
+        using var settings = JsonDocument.Parse(File.ReadAllBytes(config));
+        var python = settings.RootElement.GetProperty("python").GetString();
+        if (python == null || !Path.IsPathFullyQualified(python) || !File.Exists(python))
+            throw new InvalidDataException();
+        var proc = Process.Start(new ProcessStartInfo(python) {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+            RedirectStandardOutput = true, RedirectStandardError = true,
+            StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8,
+            ArgumentList = { "-I", "-u", Path.Combine(AppContext.BaseDirectory, "Terra", "bridge.py"),
+                             managed ? "managed" : "chatgpt" }
+        }) ?? throw new IOException();
+        _ = proc.StandardError.ReadToEndAsync();
+        return proc;
+    }
+
     async void Send(object s, RoutedEventArgs e)
     {
-        if (reviewing && worker != null)
-        {
-            reviewing = false;
-            Submit.IsEnabled = false;
-            Submit.Content = "Working";
-            Resize(View.Bar);
-            if (controllerPid > 0) AllowSetForegroundWindow(controllerPid);
-            try { await worker.StandardInput.WriteLineAsync("approve"); }
-            catch (IOException) { Halt(); }
-            return;
-        }
         string goal = Prompt.Text.Trim();
-        if (worker != null || goal.Length == 0 || !Submit.IsEnabled) return;
-        using var proc = new Process();
+        if (goal.Length == 0 || !Submit.IsEnabled) return;
+        bool reply = asking;
+        asking = false;
+        Process? proc = null;
         try
         {
-            using var settings = JsonDocument.Parse(File.ReadAllBytes(config));
-            var python = settings.RootElement.GetProperty("python").GetString();
-            if (python == null || !Path.IsPathFullyQualified(python) || !File.Exists(python))
-                throw new InvalidDataException();
-            proc.StartInfo = new ProcessStartInfo(python) {
-                UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
-                RedirectStandardOutput = true, RedirectStandardError = true,
-                StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8,
-                ArgumentList = { "-I", "-u", Path.Combine(AppContext.BaseDirectory, "Terra", "bridge.py") }
-            };
-            proc.Start();
-            controllerPid = 0;
-            planning = true;
+            if (sessionProcess?.HasExited == true) Disconnect();
+            proc = sessionProcess ??= Connect();
             worker = proc;
-            _ = proc.StandardError.ReadToEndAsync();
             Note("You · " + goal);
             Prompt.Clear();
-            Submit.IsEnabled = Prompt.IsEnabled = false;
+            Mode.IsEnabled = Submit.IsEnabled = Prompt.IsEnabled = false;
             Stop.Visibility = Visibility.Visible;
-            Status.Text = "Starting NOCA…";
+            Status.Text = managed ? "Managed NOCA…" : "ChatGPT + NOCA…";
             Resize(View.Bar);
             await proc.StandardInput.WriteLineAsync(JsonSerializer.Serialize(goal));
-            bool completed = false;
+            if (reply) return;
             while (await proc.StandardOutput.ReadLineAsync() is string line)
             {
                 if (worker != proc || closed) return;
                 using var packet = JsonDocument.Parse(line);
                 var kind = packet.RootElement.GetProperty("kind").GetString();
                 var text = packet.RootElement.GetProperty("text").GetString() ?? "";
-                if (kind == "pid") { controllerPid = int.Parse(text); continue; }
-                Status.Text = text;
-                if (kind == "status") continue;
+                if (kind == "status") { Status.Text = text; continue; }
                 Note(text);
-                if (kind == "review")
+                if (kind == "question")
                 {
-                    planning = false;
-                    Status.Text = "Review action";
-                    reviewing = true;
-                    Submit.Content = "Approve";
-                    Submit.IsEnabled = true;
+                    asking = true;
+                    Status.Text = "NOCA needs input";
+                    Submit.Content = "Reply";
+                    Submit.IsEnabled = Prompt.IsEnabled = true;
                     Reveal();
+                    continue;
                 }
-                completed = kind is "answer" or "error" or "result";
+                if (managed || kind == "error") Disconnect();
+                return;
             }
-            await proc.WaitForExitAsync();
-            if (worker == proc && !closed && (!completed || proc.ExitCode != 0))
-                Note("The NOCA helper stopped. Check the Terra installation.");
+            if (worker == proc && !closed)
+            {
+                Note("Session disconnected. Check Terra settings before retrying.");
+                Disconnect();
+            }
         }
         catch (Exception)
         {
-            if (worker != null && worker != proc || closed) return;
-            if (worker == proc && !proc.HasExited) proc.Kill();
-            Note("Terra could not connect. Check the local Python and Codex configuration.");
+            if (closed || (proc != null && worker != proc)) return;
+            Note("Terra could not connect. Check the selected provider and Python settings.");
+            Disconnect();
+            reply = false;
         }
         finally
         {
-            if (worker == proc) worker = null;
-            if (!closed && worker == null) Ready();
+            if (!reply && worker == proc)
+            {
+                worker = null;
+                if (!closed) Ready();
+            }
         }
     }
 }

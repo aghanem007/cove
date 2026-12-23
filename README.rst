@@ -34,23 +34,23 @@ Terra (optional Windows add-on)
 
 Select **Terra** or press **Ctrl+Alt+Space** while Cove is running.
 Dictation starts when you open Terra if Windows speech recognition is
-available. Select **Mute** to type instead. **Send** passes the request to
-your signed-in Codex CLI and uses its allowance. Review each proposed
-action, then choose **Approve** or **Stop**. Stopping leaves completed
-actions in place. Closing Terra ends dictation and clears its panel.
-Each request is planned independently.
+available. Select **Mute** to type instead. Use the provider button at
+the top of the panel to switch modes. Switching ends the current session
+and clears the panel and unsent input. Each new Terra session starts in
+**ChatGPT + NOCA**. Ordinary Cove chat continues to use Ollama.
 
-This preview uses NVIDIA NOCA's Windows computer controller in process.
-Windows launches Calculator, Notepad, Paint or an HTTPS link in Firefox
-or Chrome. NOCA checks window activity and can edit and verify a new
-Notepad document through Windows accessibility. Try "Open Notepad and
-write a thank-you note". Terra launches Notepad without a filename and
-uses an empty Untitled tab. If a document is restored, NOCA invokes
-Add New Tab. This requires English Windows Notepad with accessibility
-support. Terra leaves the text unsaved. Notepad may restore unsaved tabs
-according to its own settings. Drafts support one line of up to 800 characters. The bridge uses local
-accessibility data and sends no screenshots to the planner.
-It does not run the full NOCA agent or operate arbitrary apps.
+**Send** starts desktop control. The agent can act without a prompt for
+each click. It can move the mouse, type, access files through apps and
+change what is on screen. Window content and screenshots can reach the
+selected provider. Close private windows before a task. **Stop** interrupts
+work and leaves completed actions in place.
+
+**ChatGPT + NOCA** uses a signed-in Codex CLI (tested with 0.179.0)
+and consumes Codex usage. A single ephemeral app-server thread handles
+follow-ups until you close Terra, stop a task or switch providers.
+Codex chooses actions using NVIDIA's Windows computer controller in
+process and a Windows Start menu launcher. This mode operates the
+interactive desktop, with no separate NOCA browser or terminal service.
 
 For setup, sign in to the Codex CLI and use Python 3.13 and PowerShell.
 Keep the virtual environment and NOCA checkout in place. From a separate
@@ -73,6 +73,38 @@ regenerate the configuration with its new executable path.
 
 Use PowerShell 7 for the UTF-8 configuration command. Local chat
 works without this setup.
+
+**Managed NOCA** runs the NVIDIA CLI against a linked sandbox. First
+configure its gateway, model route and Windows target following the
+`NVIDIA CLI guide <https://github.com/NVIDIA/NOCA/blob/72b437056c411ef82189919955a30ce6ed541798/docs/cli/README.md>`_.
+Run the Linux CLI through WSL or Docker. Verify that the chosen CLI can run a task on that sandbox.
+Add a top-level ``managed`` object to the existing ``Terra.json``, for example
+with PowerShell 7 after replacing the sandbox name.
+
+.. code-block:: powershell
+
+   $file = Join-Path $env:LOCALAPPDATA 'Cove\Terra.json'
+   $settings = Get-Content $file -Raw | ConvertFrom-Json -AsHashtable
+   $settings['managed'] = @{
+       cli = (Get-Command wsl.exe -ErrorAction Stop).Source
+       args = @('-d', 'Ubuntu', '--exec', '/usr/local/bin/noca')
+       sandbox = 'your-linked-sandbox'
+       runtime = 'native'
+   }
+   $settings | ConvertTo-Json | Set-Content $file -Encoding utf8NoBOM
+
+Adjust the WSL distribution and executable path for your installation.
+For Docker, use the absolute path to docker.exe and the argument list
+`@('exec', 'your-running-container', 'noca')`. The container needs access
+to a working managed gateway. Keep credentials in the NVIDIA router.
+
+For a managed Codex sandbox set ``runtime`` to ``codex``. Native tasks
+use the CLI's ``--approve-tools`` flag. Managed Codex already approves
+tools by default. Each Send creates a separate persisted task. The
+provider and billing follow the sandbox configuration. Stop requests
+cooperative cancellation. Check the task in NOCA if connectivity fails.
+The mode button checks configuration presence only. Failure never
+forwards the request to another provider.
 
 Research a question
 -------------------
