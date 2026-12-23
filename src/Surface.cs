@@ -61,44 +61,40 @@ public partial class Shell
         if (active) GlassLoop.Geometry ??= CreateRibbon();
         Emblem.Visibility = ShowIf(!active);
         RibbonScene.Visibility = ShowIf(active);
-        // Start at the original pose and ease between the left and right views.
-        var yaw = new DoubleAnimation(-20, 38, TimeSpan.FromSeconds(5.5))
-        {
-            AutoReverse = true,
-            RepeatBehavior = RepeatBehavior.Forever,
-            BeginTime = TimeSpan.FromSeconds(-2.20),
-            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
-        };
-        RibbonTurn.BeginAnimation(AxisAngleRotation3D.AngleProperty, active ? yaw : null);
+        RibbonTurn.BeginAnimation(AxisAngleRotation3D.AngleProperty, active
+            ? new DoubleAnimation(0, 360, TimeSpan.FromSeconds(12)) { RepeatBehavior = RepeatBehavior.Forever }
+            : null);
     }
 
     static MeshGeometry3D CreateRibbon()
     {
-        // Elliptical cross sections follow the diagonal fold in the Cove mark.
-        // The front and back arcs sit on opposite sides of the rotation axis.
+        // Sweep a slim, rounded glass strip around a tilted loop. The bank of
+        // the strip changes along the path, so it keeps depth even edge-on.
         var mesh = new MeshGeometry3D();
-        const int segments = 128, strips = 12;
-        const double tilt = Math.PI / 6;
-        for (int i = 0; i <= segments; i++)
+        const int segments = 144, sides = 32;
+        var horizontal = new Vector3D(Math.Cos(Math.PI / 6), .5, 0);
+        var across = new Vector3D(-.195, .39 * horizontal.X, -Math.Sqrt(1 - .39 * .39));
+        var normal = Vector3D.CrossProduct(horizontal, across);
+        for (int i = 0; i < segments; i++)
         {
-            double angle = Math.Tau * i / segments;
-            double c = Math.Cos(angle), s = Math.Sin(angle);
-            for (int k = 0; k <= strips; k++)
+            var (sin, cos) = Math.SinCos(Math.Tau * i / segments);
+            var radial = cos * horizontal + sin * across;
+            var (bank, flat) = Math.SinCos(.96 * cos + .10 * sin);
+            var width = flat * radial + bank * normal;
+            var depth = flat * normal - bank * radial;
+            for (int j = 0; j < sides; j++)
             {
-                double r = .2 + 1.46 * k / strips;
-                double x = r * (c * Math.Cos(tilt) - .35 * s * Math.Sin(tilt)) + .02;
-                double y = r * (c * Math.Sin(tilt) + .35 * s * Math.Cos(tilt)) - .075;
-                double z = -.48 * r * s + .055 * r * r * Math.Cos(2 * angle + .4) - .025;
-                mesh.Positions.Add(new Point3D(x, y, z));
-                mesh.TextureCoordinates.Add(new Point((1 + x) / 2, (1 - y) / 2));
-                if (i == 0 || k == 0) continue;
-                int end = mesh.Positions.Count - 1, start = end - strips - 1;
-                mesh.TriangleIndices.Add(start - 1);
-                mesh.TriangleIndices.Add(start);
-                mesh.TriangleIndices.Add(end);
-                mesh.TriangleIndices.Add(start - 1);
-                mesh.TriangleIndices.Add(end);
-                mesh.TriangleIndices.Add(end - 1);
+                var (v, u) = Math.SinCos(Math.Tau * j / sides);
+                mesh.Positions.Add((Point3D)(.81 * radial + (.19 + .052 * cos * cos) * u * width + .044 * v * depth));
+                mesh.TextureCoordinates.Add(new Point((1 + cos) / 2, (1 + u) / 2));
+                int here = i * sides, next = (i + 1) % segments * sides;
+                int k = (j + 1) % sides;
+                mesh.TriangleIndices.Add(here + j);
+                mesh.TriangleIndices.Add(next + j);
+                mesh.TriangleIndices.Add(next + k);
+                mesh.TriangleIndices.Add(here + j);
+                mesh.TriangleIndices.Add(next + k);
+                mesh.TriangleIndices.Add(here + k);
             }
         }
         mesh.Freeze();

@@ -33,9 +33,10 @@
        <ModelVisual3D>
         <ModelVisual3D.Content>
          <Model3DGroup>
-          <AmbientLight Color="#CACAD0"/>
-          <DirectionalLight Color="#736B62" Direction="-.86,-.45,-.38"/>
-          <DirectionalLight Color="#546381" Direction=".8,.1,-.65"/>
+          <AmbientLight Color="#787884"/>
+          <DirectionalLight Color="#FFD1A2" Direction="-.86,-.45,-.38"/>
+          <DirectionalLight Color="#ABC9FF" Direction=".8,.1,-.65"/>
+          <DirectionalLight Color="#DDD7EC" Direction=".1,-.9,.3"/>
           <GeometryModel3D x:Name="GlassLoop">
            <GeometryModel3D.Transform>
             <RotateTransform3D><RotateTransform3D.Rotation>
@@ -43,11 +44,34 @@
             </RotateTransform3D.Rotation></RotateTransform3D>
            </GeometryModel3D.Transform>
            <GeometryModel3D.Material>
-            <DiffuseMaterial>
-             <DiffuseMaterial.Brush>
-              <ImageBrush ImageSource="{Binding Source, ElementName=Emblem}" ViewportUnits="Absolute" Viewport="0,0,1,1" Stretch="Fill"/>
-             </DiffuseMaterial.Brush>
-            </DiffuseMaterial>
+            <MaterialGroup>
+             <DiffuseMaterial>
+              <DiffuseMaterial.Brush>
+               <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Offset="0" Color="#FFFFFF"/>
+                <GradientStop Offset=".04" Color="#B7C0DB"/>
+                <GradientStop Offset=".17" Color="#565C70"/>
+                <GradientStop Offset=".43" Color="#282835"/>
+                <GradientStop Offset=".7" Color="#3F4048"/>
+                <GradientStop Offset=".94" Color="#A4AABE"/>
+                <GradientStop Offset="1" Color="#F1ECEA"/>
+               </LinearGradientBrush>
+              </DiffuseMaterial.Brush>
+             </DiffuseMaterial>
+             <EmissiveMaterial>
+              <EmissiveMaterial.Brush>
+               <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Offset="0" Color="#364760"/>
+                <GradientStop Offset=".09" Color="#0C1119"/>
+                <GradientStop Offset=".29" Color="#050608"/>
+                <GradientStop Offset=".73" Color="#050404"/>
+                <GradientStop Offset=".93" Color="#1B0F07"/>
+                <GradientStop Offset="1" Color="#714522"/>
+               </LinearGradientBrush>
+              </EmissiveMaterial.Brush>
+             </EmissiveMaterial>
+             <SpecularMaterial Brush="#67656B" SpecularPower="35"/>
+            </MaterialGroup>
            </GeometryModel3D.Material>
           </GeometryModel3D>
          </Model3DGroup>

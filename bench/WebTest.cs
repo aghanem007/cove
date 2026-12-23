@@ -36,9 +36,19 @@ public partial class Shell
             Check(Footer.IsVisible && !ChatTools.IsVisible, "home dock");
             if (Motion.Enabled)
             {
-                double angle = RibbonTurn.Angle;
-                await Task.Delay(320);
-                Check(RibbonTurn.Angle != angle && RibbonTurn.Angle is >= -20 and <= 38 && RibbonTurn.Axis.Y == 1 && RibbonScene.IsVisible, "sideways ribbon turn");
+                Check(RibbonTurn.Axis.Y == 1 && RibbonScene.IsVisible, "upright ribbon axis");
+                double previous = RibbonTurn.Angle, travel = 0;
+                var timer = System.Diagnostics.Stopwatch.StartNew();
+                while (travel < 360 && timer.Elapsed < TimeSpan.FromSeconds(16))
+                {
+                    await Task.Delay(200);
+                    double angle = RibbonTurn.Angle;
+                    double step = (angle - previous + 360) % 360;
+                    if (step > 90) throw new Exception("Ribbon reversed or skipped a quarter turn");
+                    travel += step;
+                    previous = angle;
+                }
+                Check(travel >= 360, "continuous 360-degree rotation");
                 Click(MotionButton);
                 Check(!RibbonTurn.HasAnimatedProperties && RibbonTurn.Angle == 0 && Emblem.IsVisible && !RibbonScene.IsVisible, "reduced motion restores original logo");
                 Click(MotionButton);
