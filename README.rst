@@ -44,9 +44,11 @@ This preview uses NVIDIA NOCA's Windows computer controller in process.
 Windows launches Calculator, Notepad, Paint or an HTTPS link in Firefox
 or Chrome. NOCA checks window activity and can edit and verify a new
 Notepad document through Windows accessibility. Try "Open Notepad and
-write a thank-you note". This creates an empty file under
-``%LOCALAPPDATA%\Cove\Drafts``. Save the text in Notepad to keep it.
-Drafts support one line of up to 800 characters. The bridge uses local
+write a thank-you note". Terra launches Notepad without a filename and
+uses an empty Untitled tab. If a document is restored, NOCA invokes
+Add New Tab. This requires English Windows Notepad with accessibility
+support. Terra leaves the text unsaved. Notepad may restore unsaved tabs
+according to its own settings. Drafts support one line of up to 800 characters. The bridge uses local
 accessibility data and sends no screenshots to the planner.
 It does not run the full NOCA agent or operate arbitrary apps.
 

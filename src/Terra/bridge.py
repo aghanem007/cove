@@ -46,7 +46,7 @@ def validate(step):
     if action == "open" and value in APPS:
         return f"Open {value.title()}?"
     if action == "draft" and len(value) <= 800 and "\n" not in value:
-        return "Create a blank .txt in %LocalAppData%/Cove/Drafts and write in Notepad? Save edits yourself.\n\n" + value
+        return "Write in an unsaved Notepad tab?\n\n" + value
     if action == "answer":
         return None
     raise ValueError("Unsupported action. Try a website, Calculator, Notepad, Paint or a short draft.")
@@ -59,7 +59,7 @@ action, value, browser. Allowed actions:
 - visit: value is a complete https URL, browser firefox by default or chrome if requested.
 - open: value calculator, paint or notepad. browser empty.
 - draft: value is the actual requested single-line text up to 800 characters for a fresh
-Notepad document. This opens Notepad itself, so omit any open step for it. browser empty.
+unsaved Notepad tab. Saving is unsupported. This opens Notepad itself, so omit any open step for it. browser empty.
 - answer: a single standalone response to questions or explanation of unsupported requests.
 No account changes, submissions, file access, terminal, screen reading, or unrelated steps.
 Never claim an action was performed. If part of a request is unsupported, explain instead
@@ -92,9 +92,13 @@ def windows(api):
     return request(api, "/accessibility/windows")["roots"]
 
 
-def editor(api, root):
-    state = request(api, "/accessibility/snapshot",
+def snapshot(api, root):
+    return request(api, "/accessibility/snapshot",
                     json={"scope": {"type": "root", "root_id": root}})["state"]
+
+
+def editor(api, root):
+    state = snapshot(api, root)
     matches = [n for n in state["outline"] if n["role"] == "document"
                and "set_text" in n["actions"] and "visible" in n["states"]]
     if len(matches) != 1:
@@ -102,26 +106,58 @@ def editor(api, root):
     return state["header"]["state_id"], matches[0]
 
 
+def is_notepad(window):
+    if "semantic_action" not in window["capabilities"] or not window.get("title", "").endswith(" - Notepad"):
+        return False
+    from ctypes import wintypes
+    kernel = ctypes.windll.kernel32
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    handle = kernel.OpenProcess(0x1000, False, window["pid"])
+    if not handle:
+        return False
+    try:
+        buf = ctypes.create_unicode_buffer(32768)
+        size = wintypes.DWORD(len(buf))
+        return bool(kernel.QueryFullProcessImageNameW(wintypes.HANDLE(handle), 0, buf, ctypes.byref(size))
+                    and Path(buf.value).name.lower() == "notepad.exe")
+    finally:
+        kernel.CloseHandle(wintypes.HANDLE(handle))
+
+
+def blank_tab(api, root):
+    state = snapshot(api, root)
+    buttons = [n for n in state["outline"] if n["role"] == "button"
+               and n["name"].get("value") == "Add New Tab" and "invoke" in n["actions"]]
+    if len(buttons) != 1:
+        raise RuntimeError("Could not find New Tab. Existing documents left untouched.")
+    result = request(api, "/actions", json={"state_id": state["header"]["state_id"], "actions": [
+        {"action": "invoke", "target": {"ref": buttons[0]["ref"]}}]})["results"][0]
+    if not result["dispatched"] or result.get("error"):
+        raise RuntimeError("NOCA could not open a new tab.")
+
+
 def draft(api, text):
-    folder = Path(os.environ["LOCALAPPDATA"]) / "Cove/Drafts"
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / ("Terra-" + secrets.token_hex(8) + ".txt")
-    path.touch(exist_ok=False)
-    subprocess.Popen([str(Path(os.environ["SystemRoot"]) / "System32/notepad.exe"), str(path)],
+    subprocess.Popen([str(Path(os.environ["SystemRoot"]) / "System32/notepad.exe")],
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
     for _ in range(8):
-        time.sleep(.5)
-        roots = [w for w in windows(api) if path.stem in w.get("title", "")
-                 and "Notepad" in w["title"] and "semantic_action" in w["capabilities"]]
-        if len(roots) == 1:
+        roots = [w for w in windows(api) if is_notepad(w)]
+        active = [w for w in roots if w.get("active")]
+        if len(active or roots) == 1:
+            window = (active or roots)[0]
             break
+        time.sleep(.5)
     else:
-        raise RuntimeError("Could not locate the new Notepad window.")
-    root = roots[0]["root_id"]
+        raise RuntimeError("Could not identify one Notepad window.")
+    root = window["root_id"]
+    if window["title"] != "Untitled - Notepad":
+        blank_tab(api, root)
+        time.sleep(.6)
     state, node = editor(api, root)
     if (node["value"].get("value") != "" or node["text"].get("value") != ""
-            or not any(w["root_id"] == root and path.stem in w.get("title", "") for w in windows(api))):
-        raise RuntimeError("The editor is not confirmed empty. Stopped.")
+            or not any(w["root_id"] == root and w.get("title") == "Untitled - Notepad"
+                       and w["pid"] == window["pid"] for w in windows(api))):
+        raise RuntimeError("Could not confirm a blank untitled tab. No text entered.")
     result = request(api, "/actions", json={"state_id": state, "actions": [
         {"action": "set_text", "target": {"ref": node["ref"]}, "text": text}]})["results"][0]
     if not result["dispatched"] or result.get("error"):
@@ -137,7 +173,7 @@ def execute(api, step):
     if action == "draft":
         emit("status", "Writing in Notepad…")
         draft(api, value)
-        return "NOCA verified the text in Notepad. Press Ctrl+S there to save."
+        return "Verified in Notepad. Left unsaved."
     if action == "visit":
         browser = step["browser"]
         binary = Path(os.environ["ProgramFiles"]) / BROWSERS[browser]
