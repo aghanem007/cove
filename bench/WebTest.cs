@@ -34,6 +34,16 @@ public partial class Shell
         {
             Check(models.ContainsKey(Favorites[0]), "4B installed");
             Check(Footer.IsVisible && !ChatTools.IsVisible, "home dock");
+            if (Motion.Enabled)
+            {
+                double angle = RibbonTurn.Angle;
+                await Task.Delay(320);
+                Check(RibbonTurn.Angle != angle && RibbonTurn.Angle is >= -20 and <= 38 && RibbonTurn.Axis.Y == 1 && RibbonScene.IsVisible, "sideways ribbon turn");
+                Click(MotionButton);
+                Check(!RibbonTurn.HasAnimatedProperties && RibbonTurn.Angle == 0 && Emblem.IsVisible && !RibbonScene.IsVisible, "reduced motion restores original logo");
+                Click(MotionButton);
+                Check(RibbonTurn.HasAnimatedProperties, "motion resumes");
+            }
             Input.Text = "unsent draft";
             Click(History);
             Check(HistoryList.IsVisible && !Preferences.IsVisible, "open history drawer");
@@ -56,6 +66,7 @@ public partial class Shell
                 WebSearch.Ranked(sample.Concat(sample), ["room"]).Count() == 1, "injection and duplicates");
             Input.Text = "What causes the northern lights?";
             Click(Globe);
+            Check(!RibbonTurn.HasAnimatedProperties, "hidden ribbon stops animating");
             Check(WebPanel.IsVisible && !Footer.IsVisible && !Hero.IsVisible, "search preview replaces home");
             await Shot("research");
             Click(DismissWeb);

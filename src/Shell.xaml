@@ -23,7 +23,38 @@
    </ScrollViewer>
    <StackPanel x:Name="Compose" Grid.Row="1" VerticalAlignment="Center" Margin="16,0,16,18">
     <StackPanel x:Name="Hero" Margin="0,0,0,44">
-     <Image x:Name="Emblem" Source="mark.png" Width="136" Margin="0,-12,0,-4" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin=".5,.5"/>
+     <Grid x:Name="Ribbon" Width="136" Height="{Binding ActualWidth, RelativeSource={RelativeSource Self}}"
+           HorizontalAlignment="Center" Margin="0,-12,0,6" IsHitTestVisible="False">
+      <Image x:Name="Emblem" RenderOptions.BitmapScalingMode="HighQuality"><Image.Source><BitmapImage UriSource="mark.png" DecodePixelWidth="420"/></Image.Source></Image>
+      <Viewport3D x:Name="RibbonScene" Visibility="Collapsed" ClipToBounds="False">
+       <Viewport3D.Camera>
+        <PerspectiveCamera Position="0,0,8" LookDirection="0,0,-1" UpDirection="0,1,0" FieldOfView="14.8"/>
+       </Viewport3D.Camera>
+       <ModelVisual3D>
+        <ModelVisual3D.Content>
+         <Model3DGroup>
+          <AmbientLight Color="#CACAD0"/>
+          <DirectionalLight Color="#736B62" Direction="-.86,-.45,-.38"/>
+          <DirectionalLight Color="#546381" Direction=".8,.1,-.65"/>
+          <GeometryModel3D x:Name="GlassLoop">
+           <GeometryModel3D.Transform>
+            <RotateTransform3D><RotateTransform3D.Rotation>
+             <AxisAngleRotation3D x:Name="RibbonTurn" Axis="0,1,0"/>
+            </RotateTransform3D.Rotation></RotateTransform3D>
+           </GeometryModel3D.Transform>
+           <GeometryModel3D.Material>
+            <DiffuseMaterial>
+             <DiffuseMaterial.Brush>
+              <ImageBrush ImageSource="{Binding Source, ElementName=Emblem}" ViewportUnits="Absolute" Viewport="0,0,1,1" Stretch="Fill"/>
+             </DiffuseMaterial.Brush>
+            </DiffuseMaterial>
+           </GeometryModel3D.Material>
+          </GeometryModel3D>
+         </Model3DGroup>
+        </ModelVisual3D.Content>
+       </ModelVisual3D>
+      </Viewport3D>
+     </Grid>
      <TextBlock Text="What’s on your mind?" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="35" x:Name="Headline" FontWeight="Normal" HorizontalAlignment="Center"/>
     </StackPanel>
     <c:Glass x:Name="Lens" MaxWidth="754" CornerRadius="32" Scene="{Binding ElementName=Wallpaper}" Background="{DynamicResource CoveCompose}" Padding="17,15,16,13">
