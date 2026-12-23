@@ -29,6 +29,49 @@ from the local server.
 Use **Ctrl+L** to change models, **Ctrl+N** for a new chat and **Esc** to
 stop a reply. The ghost switches themes.
 
+Terra (optional Windows add-on)
+------------------------------
+
+Select **Terra** or press **Ctrl+Alt+Space** while Cove is running.
+Dictation starts when you open Terra if Windows speech recognition is
+available. Select **Mute** to type instead. **Send** passes the request to
+your signed-in Codex CLI and uses its allowance. Review each proposed
+action, then choose **Approve** or **Stop**. Stopping leaves completed
+actions in place. Closing Terra ends dictation and clears its panel.
+Each request is planned independently.
+
+This preview uses NVIDIA NOCA's Windows computer controller in process.
+Windows launches Calculator, Notepad, Paint or an HTTPS link in Firefox
+or Chrome. NOCA checks window activity and can edit and verify a new
+Notepad document through Windows accessibility. Try "Open Notepad and
+write a thank-you note". This creates an empty file under
+``%LOCALAPPDATA%\Cove\Drafts``. Save the text in Notepad to keep it.
+Drafts support one line of up to 800 characters. The bridge uses local
+accessibility data and sends no screenshots to the planner.
+It does not run the full NOCA agent or operate arbitrary apps.
+
+For setup, sign in to the Codex CLI and use Python 3.13 and PowerShell.
+Keep the virtual environment and NOCA checkout in place. From a separate
+tools folder, run the following commands. If Codex moves after an update,
+regenerate the configuration with its new executable path.
+
+.. code-block:: powershell
+
+   git clone https://github.com/NVIDIA/NOCA.git
+   git -C NOCA checkout 72b437056c411ef82189919955a30ce6ed541798
+   py -3.13 -m venv .win-noca
+   .\.win-noca\Scripts\python.exe -m pip install -r NOCA/controllers/computer_controller/requirements.txt httpx==0.29.0
+   $folder = Join-Path $env:LOCALAPPDATA Cove
+   New-Item -ItemType Directory -Force -Path $folder | Out-Null
+   @{
+       python = (Resolve-Path .\.win-noca\Scripts\python.exe).Path
+       noca = (Resolve-Path .\NOCA).Path
+       codex = (Get-Command codex.exe -ErrorAction Stop).Source
+   } | ConvertTo-Json | Set-Content "$folder\Terra.json" -Encoding utf8NoBOM
+
+Use PowerShell 7 for the UTF-8 configuration command. Local chat
+works without this setup.
+
 Research a question
 -------------------
 

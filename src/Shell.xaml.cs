@@ -65,6 +65,7 @@ public partial class Shell : Window
         Ghost.Click += (_, _) => SwapTheme();
         quick = ActionButton(S.Compose20, "New chat   Ctrl+N", () => Open(new()));
         Tools.Children.Add(quick);
+        if (!test) SetupTerra();
         BuildCaption();
         void Idea(S s, string title, string prompt)
         {
