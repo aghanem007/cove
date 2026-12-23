@@ -93,9 +93,11 @@ public partial class Shell
     {
         if (turn.role == "user")
         {
-            Transcript.Children.Add(new Border
+            Transcript.Children.Add(new Glass
             {
-                Child = Readable(turn),
+                Child = new TextBox { Text = turn.content, IsReadOnly = true, TextWrapping = TextWrapping.Wrap,
+                    Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0),
+                    Foreground = Ink("Body"), FontSize = 16, IsUndoEnabled = false },
                 Background = Ink("Bubble"),
                 CornerRadius = new CornerRadius(17),
                 Padding = new Thickness(12, 10, 12, 10),
@@ -105,7 +107,7 @@ public partial class Shell
             return;
         }
         var title = Label(WebSearch.IsReader(turn.Search) ? "IRC §351   ·   Source guide" : Pretty(turn.model), 13, "Link"); title.FontWeight = FontWeights.SemiBold;
-        Transcript.Children.Add(title);
+        Transcript.Children.Add(Row(new Image { Source = Emblem.Source, Width = 28, Margin = new Thickness(0,0,6,0) }, title));
         if (turn.Search != null) RenderSearch(turn);
         else if (turn.content.Length > 0) Transcript.Children.Add(Readable(turn));
         var copy = ActionButton(S.Copy20, "Copy reply", () => { });

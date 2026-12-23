@@ -28,8 +28,8 @@ public partial class Shell : Window
     Library db;
     ThreadData current = new();
     CancellationTokenSource? running;
-    bool checking, compact, drawer;
-    readonly Button quick;
+    bool checking, drawer;
+    Button quick = null!;
     readonly Popup menu = new() { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Top };
 
     static Visibility ShowIf(bool show) => show ? Visibility.Visible : Visibility.Collapsed;
@@ -48,9 +48,9 @@ public partial class Shell : Window
         System.Windows.Automation.AutomationProperties.SetName(b, tip);
         if (title != "")
         {
-            var text = Label(title, 13);
+            var text = Label(title, 15);
             text.Margin = new Thickness(7, 0, 0, 0);
-            b.Content = Row(Icon(icon, 17), text);
+            b.Content = Row(Icon(icon, 20), text);
         }
         b.Click += (_, _) => action();
         return b;
@@ -61,17 +61,13 @@ public partial class Shell : Window
         vault = new(Path.Combine(Root, test ? $"checks-{Guid.NewGuid():N}.dat" : "Cove.dat"));
         db = vault.Load();
         ApplyTheme();
-        SidebarButton.Click += (_, _) => Toggle();
-        Ghost.Click += (_, _) => SwapTheme();
-        quick = ActionButton(S.Compose20, "New chat   Ctrl+N", () => Open(new()));
-        Tools.Children.Add(quick);
-        if (!test) SetupTerra();
+        SetupSurface(test);
         BuildCaption();
         void Idea(S s, string title, string prompt)
         {
             var b = ActionButton(s, prompt, () => { Input.Text = prompt; FocusInput(); }, title);
             b.Margin = new Thickness(4, 2, 4, 2); b.Padding = new Thickness(12, 7, 12, 7);
-            b.Background = Ink("Chip"); b.BorderBrush = Ink("ChipEdge"); Ideas.Children.Add(b);
+            Ideas.Children.Add(b);
         }
         Idea(S.Edit20, "Write", "Help me draft a concise message about ");
         Idea(S.Code20, "Code", "Review this code and explain how to improve it:\n");
@@ -83,7 +79,7 @@ public partial class Shell : Window
         SetupWeb();
         Send.Click += (_, _) => Submit();
         PreviewKeyDown += Keys;
-        SizeChanged += (_, _) => { if (compact != (ActualWidth < 810)) drawer = false; Layout(); };
+        SizeChanged += (_, _) => Layout();
         Closing += (_, _) => running?.Cancel();
         Open(new());
         bool started = false;
@@ -105,42 +101,22 @@ public partial class Shell : Window
         try { vault.Save(db); }
         catch { Notice.Text = "Could not save history. Check disk space and permissions."; }
     }
-    void Toggle()
-    {
-        if (compact) drawer = !drawer;
-        else { db.Collapsed = !db.Collapsed; Save(); }
-        Layout();
-    }
-    void Layout()
-    {
-        compact = ActualWidth < 810;
-        Side.Visibility = ShowIf(compact ? drawer : !db.Collapsed);
-        Page.Visibility = ShowIf(!compact || !drawer);
-        Side.Width = compact ? ActualWidth : 234;
-        Tools.Margin = new Thickness(Side.Visibility == Visibility.Visible ? 0 : 44, 0, 0, 0);
-        quick.Visibility = ShowIf(Side.Visibility != Visibility.Visible);
-        Headline.FontSize = ActualWidth < 490 ? 25 : 32;
-        Input.MaxHeight = ActualHeight < 600 ? 60 : 114;
-        PreviewScroll.MaxHeight = Math.Clamp(ActualHeight - 302, 175, 355);
-        WebLabel.Visibility = ShowIf(!webPreview && ActualWidth >= 590);
-        Page.CornerRadius = new CornerRadius(Side.IsVisible ? 18 : 0, 0, 0, Side.IsVisible ? 18 : 0);
-    }
     void Keys(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.D && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift)) { if (!e.IsRepeat) SwapTheme(); }
         else if (e.Key == Key.Escape)
         {
             if (menu.IsOpen) menu.IsOpen = false;
-            else if (webPreview) PreviewWeb(false);
             else if (drawer) Toggle();
+            else if (webPreview) PreviewWeb(false);
             else running?.Cancel();
         }
         else if (Keyboard.Modifiers == ModifierKeys.Control)
         {
             if (e.Key == Key.B) Toggle();
             else if (e.Key == Key.N) Open(new());
-            else if (e.Key == Key.K && running == null) PreviewWeb(!webPreview);
-            else if (e.Key == Key.L) Pick();
+            else if (e.Key == Key.K && running == null) { if (drawer) Toggle(); PreviewWeb(!webPreview); }
+            else if (e.Key == Key.L) { if (drawer) Toggle(); Pick(); }
             else return;
         }
         else if (Input.IsKeyboardFocused && e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None)
@@ -161,9 +137,9 @@ public partial class Shell : Window
     void RefreshView()
     {
         bool empty = current.Turns.Count == 0;
-        Home.Visibility = Hero.Visibility = Ideas.Visibility = ShowIf(empty);
+        Hero.Visibility = Ideas.Visibility = ShowIf(empty);
         Scroll.Visibility = ShowIf(!empty);
-        Grid.SetRow(Compose, empty ? 1 : 2);
+        ArrangeChat(empty);
         Recents.Children.Clear();
         if (db.Chats.Count == 0)
         {
@@ -210,9 +186,11 @@ public partial class Shell : Window
         Send.IsEnabled = busy || (!checking && models.ContainsKey(db.Model) && !string.IsNullOrWhiteSpace(Input.Text));
         Picker.IsEnabled = !busy && !checking;
         WebButtons();
-        NewChat.IsEnabled = quick.IsEnabled = Recents.IsEnabled = !busy;
-        var label = Label(checking ? "Connecting…" : models.Count == 0 ? "Offline   ·   Retry" : Pretty(db.Model), 13);
-        label.MaxWidth = ActualWidth < 460 ? 148 : 215; label.Margin = new Thickness(8, 0, 7, 0);
+        Fresh.IsEnabled = NewChat.IsEnabled = quick.IsEnabled = Recents.IsEnabled = !busy;
+        var label = Label(checking ? "Connecting…" : models.Count == 0 ? "Offline   ·   Retry" : CompactModel(db.Model), 14);
+        if (!checking && models.Count > 0 && ModelWidth() < 92 && db.Model.StartsWith("qwen3.5:")) label.Text = "Qwen 3.5";
+        Picker.ToolTip = models.Count > 0 ? Pretty(db.Model) + "   ·   Ctrl+L" : "Choose model   Ctrl+L";
+        label.MaxWidth = ModelWidth(); label.Margin = new Thickness(8, 0, 7, 0);
         var dot = new Border { Width = 8, Height = 8, CornerRadius = new CornerRadius(4), Background = Ink(checking ? "#D29842" : models.Count == 0 ? "#CE6745" : "Status") };
         Picker.Content = Row(dot, label, Icon(models.Count == 0 ? S.ArrowClockwise20 : S.ChevronDown20, 14));
     }

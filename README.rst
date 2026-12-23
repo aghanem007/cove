@@ -5,8 +5,8 @@ A Windows desktop app for chatting with local Ollama models. Ask a question
 offline, switch models in the same thread, or preview a web search before
 sending it.
 
-.. image:: screenshots/chat.png
-   :alt: Cove in light mode with the local model selector and search control
+.. image:: screenshots/home.png
+   :alt: Cove home with a floating composer and shortcuts for chat, history, Terra and settings
 
 Run on Windows
 --------------
@@ -27,19 +27,32 @@ Ollama. The WPF app uses a 4,096-token context and streams replies directly
 from the local server.
 
 Use **Ctrl+L** to change models, **Ctrl+N** for a new chat and **Esc** to
-stop a reply. The ghost switches themes.
+stop a reply. Open history with **Ctrl+B**. Use the gear to reduce motion
+or change themes. **Ctrl+Shift+D** also switches themes. During a chat,
+the dock controls move into the composer.
+
+.. image:: screenshots/chat.png
+   :alt: A local chat with a Python code example in light mode
 
 Terra (optional Windows add-on)
 ------------------------------
 
-Select **Terra** or press **Ctrl+Alt+Space** while Cove is running.
-Dictation starts when you open Terra if Windows speech recognition is
-available. Select **Mute** to type instead. Use the provider button at
-the top of the panel to switch modes. Switching ends the current session
-and clears the panel and unsent input. Each new Terra session starts in
-**ChatGPT + NOCA**. Ordinary Cove chat continues to use Ollama.
+Select **Open Terra** or press **Ctrl+Alt+Space** while Cove is running.
+With Windows speech recognition available, the small orb starts listening
+immediately. A green dot indicates an active microphone. Click the orb to
+expand it, drag it to move it, or right-click it to toggle the microphone.
 
-**Send** starts desktop control. The agent can act without a prompt for
+**Spoken commands run automatically** after a 1.8-second pause. During
+the pause select **Cancel** or say “stop”. Editing the transcript stops
+automatic submission. Typed requests require **Send** or **Enter**.
+Terra shows the result briefly, then returns to the orb and continues
+listening unless muted. Expand it to read the session or close it with ×.
+
+Switch providers at the top of the panel. Switching ends the current
+session and clears the panel and unsent input. Each new Terra session
+starts in **ChatGPT + NOCA**. Ordinary Cove chat continues to use Ollama.
+
+Voice or **Send** starts desktop control. The agent can act without a prompt for
 each click. It can move the mouse, type, access files through apps and
 change what is on screen. Window content and screenshots can reach the
 selected provider. Close private windows before a task. **Stop** interrupts
@@ -114,7 +127,7 @@ the terms. A second lookup requires a separate opt-in for that question.
 Select **Research** to send, then open a citation to inspect its passage.
 
 .. image:: screenshots/research.png
-   :alt: A dark mode research answer showing the initial Wikipedia lookup, Bing retry and source excerpts
+   :alt: Web search preview with editable search terms and an optional retry
 
 Cove ranks passages by keyword overlap and can ask the selected model to
 reorder them. It checks proposed claims against up to three excerpts.

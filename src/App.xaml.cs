@@ -55,6 +55,7 @@ public class Library
     public string Model { get; set; } = "qwen3.5:4b-q4_K_M";
     public List<ThreadData> Chats { get; set; } = [];
     public bool Dark { get; set; } = true;
+    public bool ReducedMotion { get; set; }
     public bool Collapsed { get; set; }
 }
 class Vault(string path)

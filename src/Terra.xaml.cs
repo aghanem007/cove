@@ -28,11 +28,12 @@ public partial class Shell
                 session = new Terra();
                 session.Closed += (_, _) => session = null;
                 session.Show();
+                return;
             }
             session?.Reveal();
         }
-        var entry = ActionButton(Wpf.Ui.Controls.SymbolRegular.Globe20, "Open Terra", OpenTerra, "Terra");
-        Tools.Children.Insert(0, entry);
+        var entry = Launch;
+        entry.Click += (_, _) => OpenTerra();
         SourceInitialized += (_, _) =>
         {
             var source = (HwndSource)PresentationSource.FromVisual(this);
@@ -65,32 +66,51 @@ public partial class Terra : Window
     readonly DispatcherTimer idle = new() { Interval = TimeSpan.FromSeconds(40) };
     readonly string config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Cove", "Terra.json");
 
+    readonly DispatcherTimer pause = new() { Interval = TimeSpan.FromSeconds(1.8) };
+    readonly DispatcherTimer collapse = new() { Interval = TimeSpan.FromSeconds(3) };
+    bool voiceDraft, dictating;
+    Point grab;
+
     public Terra()
     {
         InitializeComponent();
         var area = SystemParameters.WorkArea;
         Top = area.Bottom - Height - 24;
         Left = area.Right - Width - 24;
+        Prompt.TextChanged += (_, _) => { if (!dictating) CancelVoice(); };
+        pause.Tick += (_, _) =>
+        {
+            pause.Stop();
+            if (voiceDraft && !closed && speech != null && worker == null && Submit.IsEnabled)
+                Send(this, new RoutedEventArgs());
+        };
         Loaded += (_, _) =>
         {
             if (!File.Exists(config))
             {
                 Note("Terra needs its local NOCA setup. See the Terra section of the Cove README.");
                 Status.Text = "Setup required";
-                Submit.IsEnabled = Mic.IsEnabled = false;
+                Mode.IsEnabled = Prompt.IsEnabled = Submit.IsEnabled = Mic.IsEnabled = false;
                 return;
             }
             Listen();
+            if (speech != null) Resize(View.Orb);
+        };
+        collapse.Tick += (_, _) =>
+        {
+            collapse.Stop();
+            if (view == View.Bar && worker == null) Resize(View.Orb);
         };
         idle.Tick += (_, _) =>
         {
-            if (!IsActive && worker == null && Prompt.Text.Length == 0) Resize(View.Orb);
+            if (Submit.IsEnabled && !IsActive && worker == null && Prompt.Text.Length == 0) Resize(View.Orb);
         };
         idle.Start();
         Closed += (_, _) =>
         {
             closed = true;
             idle.Stop();
+            collapse.Stop();
             Mute();
             Halt();
         };
@@ -102,24 +122,32 @@ public partial class Terra : Window
         {
             speech = new SpeechRecognitionEngine();
             speech.LoadGrammar(new DictationGrammar());
+            speech.AudioLevelUpdated += (sender, e) => Dispatcher.InvokeAsync(() =>
+            {
+                if (sender == speech && Signal.RenderTransform is System.Windows.Media.ScaleTransform meter)
+                    meter.ScaleY = Motion.Enabled ? .72 + Math.Min(e.AudioLevel, 60) / 110d : 1;
+            });
+            speech.SpeechDetected += (sender, _) => Dispatcher.InvokeAsync(() =>
+            {
+                if (sender == speech && voiceDraft) { pause.Stop(); Status.Text = "Listening"; }
+            });
+            speech.SpeechRecognitionRejected += (sender, _) => Dispatcher.InvokeAsync(() =>
+            {
+                if (sender == speech) CancelVoice();
+            });
             speech.SpeechRecognized += (sender, e) => Dispatcher.InvokeAsync(() =>
             {
-                if (sender != speech || closed || (worker == null && !Prompt.IsEnabled) || e.Result.Confidence < .45) return;
-                var words = e.Result.Text.Trim();
-                if (worker != null)
-                {
-                    if (words.TrimEnd('.').Equals("stop", StringComparison.OrdinalIgnoreCase)) Halt();
-                    return;
-                }
-                Resize(View.Panel);
-                Prompt.Text = (Prompt.Text + " " + words).Trim();
-                Prompt.CaretIndex = Prompt.Text.Length;
+                if (sender == speech && !closed) Recognized(e.Result.Text.Trim(), e.Result.Confidence);
             });
             speech.SetInputToDefaultAudioDevice();
             speech.RecognizeAsync(RecognizeMode.Multiple);
             Mic.Content = "Mute";
-            Status.Text = "Listening · review before sending";
-            Orb.ToolTip = "Terra · Listening";
+            Mic.ToolTip = "Turn microphone off";
+            Listening.Visibility = Visibility.Visible;
+            Signal.RenderTransform = new System.Windows.Media.ScaleTransform();
+            Signal.Opacity = 1;
+            if (worker == null) Status.Text = "Listening";
+            Orb.ToolTip = "Listening · Click to open · Right-click to mute";
         }
         catch (Exception)
         {
@@ -129,13 +157,57 @@ public partial class Terra : Window
         }
     }
 
+    void Recognized(string words, float confidence)
+    {
+        if (confidence < .45 || words.Length == 0) { CancelVoice(); return; }
+        bool stop = words.TrimEnd('.', '!').Equals("stop", StringComparison.OrdinalIgnoreCase);
+        if (worker != null)
+        {
+            if (stop) Halt();
+            return;
+        }
+        if (!Prompt.IsEnabled || !Submit.IsEnabled) return;
+        if (stop || words.TrimEnd('.').Equals("cancel", StringComparison.OrdinalIgnoreCase))
+        {
+            if (voiceDraft) CancelVoice(true);
+            return;
+        }
+        // Only hands-free dictation starting from an empty field can run automatically.
+        if (!voiceDraft && Prompt.Text.Length != 0) return;
+        voiceDraft = dictating = true;
+        Prompt.Text = (Prompt.Text + " " + words).Trim();
+        Prompt.CaretIndex = Prompt.Text.Length;
+        dictating = false;
+        Resize(View.Panel);
+        Stop.Visibility = Visibility.Visible;
+        Stop.Content = "Cancel";
+        Status.Text = "Sending in 1.8 seconds";
+        pause.Stop();
+        pause.Start();
+    }
+
+    void CancelVoice(bool clear = false)
+    {
+        pause.Stop();
+        if (!voiceDraft) return;
+        voiceDraft = false;
+        Stop.Visibility = Visibility.Collapsed;
+        Stop.Content = "Stop";
+        Status.Text = "Listening";
+        if (clear) Prompt.Clear();
+    }
+
     void Mute()
     {
+        CancelVoice();
+        Listening.Visibility = Visibility.Collapsed;
+        Signal.RenderTransform = System.Windows.Media.Transform.Identity;
+        Signal.Opacity = .45;
         var old = speech;
         speech = null;
         old?.Dispose();
         Mic.Content = "Use mic";
-        Orb.ToolTip = "Terra · Mic off";
+        Orb.ToolTip = "Mic off · Click to open · Right-click to listen";
         if (worker == null) Status.Text = "Mic off";
     }
 
@@ -143,26 +215,47 @@ public partial class Terra : Window
     void ExitSession(object s, RoutedEventArgs e) => Close();
     void DragPanel(object s, MouseButtonEventArgs e) { if (e.LeftButton == MouseButtonState.Pressed) DragMove(); }
     public void Reveal() { Resize(View.Panel); Activate(); Prompt.Focus(); }
-    void Cycle(object s, RoutedEventArgs e) => Resize(view switch
+    void RightClick(object s, MouseButtonEventArgs e)
     {
-        View.Panel => worker == null ? View.Orb : View.Bar,
-        View.Bar => View.Orb, _ => View.Panel
-    });
+        if (Mic.IsEnabled) ToggleMic(s,e);
+        e.Handled = true;
+    }
+    void Grab(object s, MouseButtonEventArgs e) => grab = e.GetPosition(this);
+    void MoveOrb(object s, MouseEventArgs e)
+    {
+        if (Orb.IsMouseCaptured && e.LeftButton == MouseButtonState.Pressed &&
+            (e.GetPosition(this) - grab).Length >= SystemParameters.MinimumHorizontalDragDistance)
+        {
+            Orb.ReleaseMouseCapture();
+            DragMove();
+        }
+    }
+    void Cycle(object s, RoutedEventArgs e)
+    {
+        if (view != View.Panel) Reveal();
+        else if (!voiceDraft) Resize(worker == null ? View.Orb : View.Bar);
+    }
 
     void Resize(View next)
     {
+        collapse.Stop();
+        if (view == View.Bar && worker == null && !voiceDraft)
+            Status.Text = speech == null ? "Mic off" : "Listening";
+        SizeButton.Content = next == View.Bar ? "＋" : "−";
+        if (next == view) return;
         view = next;
         var right = Left + Width;
         var bottom = Top + Height;
-        Width = view switch { View.Orb => 62, View.Bar => 354, _ => 406 };
-        Height = view == View.Panel ? 504 : 62;
+        Width = view switch { View.Orb => 48, View.Bar => 292, _ => 340 };
+        Height = view == View.Panel ? 410 : 48;
         var area = SystemParameters.WorkArea;
         Left = Math.Clamp(right - Width, area.Left, Math.Max(area.Left, area.Right - Width));
         Top = Math.Clamp(bottom - Height, area.Top, Math.Max(area.Top, area.Bottom - Height));
         Heading.Visibility = Controls.Visibility = view == View.Orb ? Visibility.Collapsed : Visibility.Visible;
         Full.Visibility = view == View.Panel ? Visibility.Visible : Visibility.Collapsed;
-        Surface.CornerRadius = new CornerRadius(view == View.Orb ? 31 : 22);
-        if (view == View.Panel) Scroll.ScrollToEnd();
+        Surface.CornerRadius = new CornerRadius(view == View.Panel ? 22 : 24);
+        if (view == View.Panel) { Scroll.ScrollToEnd(); Motion.Enter(Full,6); }
+        else if (view == View.Bar) Motion.Enter(Heading,4);
     }
 
     void Note(string text)
@@ -186,7 +279,7 @@ public partial class Terra : Window
 
     void OnKey(object s, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape) { if (worker != null) Halt(); else Close(); e.Handled = true; }
+        if (e.Key == Key.Escape) { if (voiceDraft) CancelVoice(true); else if (worker != null) Halt(); else Close(); e.Handled = true; }
         if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None && Prompt.IsFocused)
         {
             e.Handled = true;
@@ -194,7 +287,7 @@ public partial class Terra : Window
         }
     }
 
-    void Cancel(object s, RoutedEventArgs e) => Halt();
+    void Cancel(object s, RoutedEventArgs e) { if (voiceDraft) CancelVoice(true); else Halt(); }
 
     void Disconnect()
     {
@@ -237,6 +330,7 @@ public partial class Terra : Window
     {
         if (worker != null) return;
         Disconnect();
+        CancelVoice();
         managed = !managed;
         Prompt.Clear();
         Log.Children.Clear();
@@ -246,7 +340,7 @@ public partial class Terra : Window
         Disclosure.Text = managed
             ? "Requests and screen data use the configured NOCA target and model."
             : "Codex can see window content and screenshots and control your desktop.";
-        Help.Text = "Send starts desktop control. Use Stop to interrupt.";
+        Help.Text = "Voice runs after a short pause. Type and press Send for manual control.";
         Submit.IsEnabled = true;
         if (managed)
         {
@@ -257,7 +351,7 @@ public partial class Terra : Window
                 var target = settings.GetProperty("sandbox").GetString();
                 if (!File.Exists(settings.GetProperty("cli").GetString()) || string.IsNullOrWhiteSpace(target))
                     throw new InvalidDataException();
-                Help.Text = $"Target · {target}. Each Send starts a managed task.";
+                Help.Text = $"Target · {target}. Each request starts a managed task.";
             }
             catch (Exception)
             {
@@ -270,14 +364,17 @@ public partial class Terra : Window
         if (Prompt.IsEnabled) Prompt.Focus();
     }
 
-    void Ready()
+    void Ready(bool completed = false)
     {
         asking = false;
         Submit.Content = "Send";
         Stop.IsEnabled = Mode.IsEnabled = Submit.IsEnabled = Prompt.IsEnabled = true;
         Stop.Visibility = Visibility.Collapsed;
-        Status.Text = speech == null ? "Mic off" : "Listening · review before sending";
-        Resize(View.Panel);
+        Status.Text = speech == null ? "Mic off" : "Listening";
+        if (!completed) { Resize(View.Panel); return; }
+        Resize(View.Bar);
+        Status.Text = Log.Children.OfType<TextBox>().LastOrDefault()?.Text.ReplaceLineEndings(" ") ?? "Done";
+        collapse.Start();
     }
 
     Process Connect()
@@ -301,6 +398,8 @@ public partial class Terra : Window
     {
         string goal = Prompt.Text.Trim();
         if (goal.Length == 0 || !Submit.IsEnabled) return;
+        CancelVoice();
+        bool completed = false;
         bool reply = asking;
         asking = false;
         Process? proc = null;
@@ -334,6 +433,7 @@ public partial class Terra : Window
                     Reveal();
                     continue;
                 }
+                completed = kind == "answer";
                 if (managed || kind == "error") Disconnect();
                 return;
             }
@@ -355,7 +455,7 @@ public partial class Terra : Window
             if (!reply && worker == proc)
             {
                 worker = null;
-                if (!closed) Ready();
+                if (!closed) Ready(completed);
             }
         }
     }

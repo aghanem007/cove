@@ -43,6 +43,7 @@ public partial class Shell
         Globe.Background = show ? Ink("Select") : Brushes.Transparent;
         Hint.Text = show ? "Enter a public search query…" : "Message Cove…";
         Hero.Visibility = Ideas.Visibility = ShowIf(current.Turns.Count == 0 && !show);
+        Layout();
         WebButtons();
         FocusInput();
     }
@@ -52,7 +53,7 @@ public partial class Shell
         string query = Input.Text.Trim();
         bool direct = WebSearch.Covered(query);
         WebLabel.Text = direct ? "Refresh sources" : "Search web";
-        WebLabel.Visibility = ShowIf(!webPreview && ActualWidth >= 590);
+        WebLabel.Visibility = ShowIf(!webPreview && ActualWidth >= 620 && current.Turns.Count == 0);
         SourceHint.Visibility = ShowIf(!webPreview && WebSearch.Statute(query) != "");
         SourceHint.Text = direct ? "Enter reads saved IRS and Code excerpts offline. Refresh sources checks for updates." : "Enter stays offline. Use Search web to check the law.";
         if (!webPreview) return;

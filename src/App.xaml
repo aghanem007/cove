@@ -5,6 +5,16 @@
  <ui:ThemesDictionary Theme="Light"/>
  <ui:ControlsDictionary/>
  </ResourceDictionary.MergedDictionaries>
+ <Style TargetType="Path" x:Key="Wave">
+  <Setter Property="Stroke" Value="{DynamicResource CoveAccent}"/>
+  <Setter Property="StrokeThickness" Value="2.2"/>
+  <Setter Property="StrokeStartLineCap" Value="Round"/>
+  <Setter Property="StrokeEndLineCap" Value="Round"/>
+  <Setter Property="VerticalAlignment" Value="Center"/>
+  <Setter Property="Width" Value="21"/>
+  <Setter Property="Height" Value="20"/>
+  <Setter Property="Data" Value="M2,8 V12 M6,5 V15 M10,1 V19 M14,4 V16 M18,7 V13"/>
+ </Style>
  <Style TargetType="Button">
   <Setter Property="Background" Value="Transparent"/>
   <Setter Property="Foreground" Value="{DynamicResource CoveControl}"/>
@@ -14,14 +24,16 @@
    <Setter.Value>
     <ControlTemplate TargetType="Button">
      <Grid Background="Transparent">
-     <Border IsHitTestVisible="False" x:Name="face" CornerRadius="10" Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}">
+     <Border x:Name="hover" CornerRadius="18" IsHitTestVisible="False"/>
+     <Border IsHitTestVisible="False" x:Name="face" CornerRadius="18" Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}" BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}">
       <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
      </Border>
      </Grid>
      <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="#859ACD"/></Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Background" Value="{DynamicResource CoveHover}"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="face" Property="BorderBrush" Value="{DynamicResource CoveAccent}"/></Trigger>
       <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".65"/></Trigger>
-      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".52"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".70"/></Trigger>
      </ControlTemplate.Triggers>
     </ControlTemplate>
    </Setter.Value>

@@ -1,14 +1,17 @@
 <Window x:Class="Cove.Terra" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Terra — Cove" Width="406" Height="504"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Terra — Cove" xmlns:c="clr-namespace:Cove" Width="340" Height="410" ShowActivated="False"
  WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
  Topmost="True" ShowInTaskbar="True" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
  Foreground="{DynamicResource CoveText}" PreviewKeyDown="OnKey" UseLayoutRounding="True">
- <Border x:Name="Surface" BorderBrush="{DynamicResource CoveStroke}" BorderThickness="1" Background="{DynamicResource CovePaper}" CornerRadius="22" Padding="10">
+ <c:Glass x:Name="Surface" Background="{DynamicResource CoveGlass}" CornerRadius="22" Padding="4">
   <Grid>
    <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <DockPanel LastChildFill="True" MouseLeftButtonDown="DragPanel" Background="Transparent">
-    <Button x:Name="Orb" DockPanel.Dock="Left" Width="40" Height="40" Click="Cycle" ToolTip="Switch size" AutomationProperties.Name="Switch Terra size">
-     <Image Source="mark.png" Width="24"/>
+    <Button x:Name="Orb" DockPanel.Dock="Left" Width="40" Height="40" Padding="0" Click="Cycle" PreviewMouseRightButtonUp="RightClick" PreviewMouseLeftButtonDown="Grab" PreviewMouseMove="MoveOrb" ToolTip="Switch size" AutomationProperties.Name="Switch Terra size">
+     <Grid Width="28" Height="28">
+      <Path x:Name="Signal" RenderTransformOrigin=".5,.5" Style="{StaticResource Wave}" HorizontalAlignment="Center"/>
+      <Ellipse x:Name="Listening" Width="6" Height="6" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="{DynamicResource CoveStatus}" Visibility="Collapsed"/>
+     </Grid>
     </Button>
     <StackPanel x:Name="Controls" Orientation="Horizontal" DockPanel.Dock="Right">
      <Button x:Name="Stop" Content="Stop" Click="Cancel" Visibility="Collapsed" Foreground="{DynamicResource CoveError}"/>
@@ -17,10 +20,10 @@
     </StackPanel>
     <StackPanel x:Name="Heading" VerticalAlignment="Center" Margin="5,0">
      <TextBlock FontWeight="SemiBold" Text="Terra"/>
-     <TextBlock x:Name="Status" Foreground="{DynamicResource CoveMuted}" FontSize="12" TextTrimming="CharacterEllipsis" Text="Ready"/>
+     <TextBlock x:Name="Status" Foreground="{DynamicResource CoveMuted}" FontSize="12" TextTrimming="CharacterEllipsis" Text="Ready" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
     </StackPanel>
    </DockPanel>
-   <Grid x:Name="Full" Grid.Row="1" Margin="8,9,8,6">
+   <Grid x:Name="Full" Grid.Row="1" Margin="11,6,11,10">
     <Grid.RowDefinitions>
      <RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
@@ -29,18 +32,23 @@
      <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Margin="1,0,0,12">
      <StackPanel x:Name="Log">
       <StackPanel x:Name="Welcome">
-       <TextBlock FontSize="22" FontWeight="SemiBold" Margin="0,14,0,6" Text="What should I do?"/>
-       <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource CoveMuted}" x:Name="Help" Text="Send starts desktop control. Use Stop to interrupt."/>
-       <WrapPanel Margin="0,16,0,0">
-        <Button Content="Open Calculator" Click="Example" Background="{DynamicResource CoveChip}" BorderBrush="{DynamicResource CoveChipEdge}" Margin="0,0,6,6"/>
-        <Button Content="Write in Notepad" Click="Example" Background="{DynamicResource CoveChip}" BorderBrush="{DynamicResource CoveChipEdge}" Margin="0,0,6,6"/>
+       <TextBlock FontSize="20" FontWeight="SemiBold" Margin="0,9,0,5" Text="What should I do?"/>
+       <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource CoveMuted}" x:Name="Help" Text="Voice runs after a short pause. Type and press Send for manual control."/>
+       <WrapPanel Margin="0,10,0,0">
+        <Button Content="Open Calculator" Click="Example" Padding="7,6" FontSize="13" Background="{DynamicResource CoveChip}" BorderBrush="{DynamicResource CoveChipEdge}" Margin="0,0,6,6"/>
+        <Button Content="Write in Notepad" Click="Example" Padding="7,6" FontSize="13" Background="{DynamicResource CoveChip}" BorderBrush="{DynamicResource CoveChipEdge}" Margin="0,0,6,6"/>
        </WrapPanel>
       </StackPanel>
      </StackPanel>
     </ScrollViewer></DockPanel>
     <Border Grid.Row="1" Padding="11" CornerRadius="14" BorderThickness="1" BorderBrush="{DynamicResource CoveStroke}" Background="{DynamicResource CoveCompose}">
      <StackPanel>
-      <TextBox x:Name="Prompt" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="48" MaxHeight="96" VerticalScrollBarVisibility="Auto" FontSize="15" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource CoveText}" CaretBrush="{DynamicResource CoveText}" AutomationProperties.Name="Request for Terra"/>
+      <Grid><TextBlock Text="Ask Terra…" Foreground="{DynamicResource CoveHint}" Margin="3,1">
+       <TextBlock.Style><Style TargetType="TextBlock">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=Prompt}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+       </Style></TextBlock.Style>
+      </TextBlock><TextBox x:Name="Prompt" Style="{x:Null}" TextWrapping="Wrap" AcceptsReturn="True" MinHeight="38" MaxHeight="96" VerticalScrollBarVisibility="Auto" FontSize="15" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource CoveText}" CaretBrush="{DynamicResource CoveText}" AutomationProperties.Name="Request for Terra"/></Grid>
       <DockPanel LastChildFill="False" Margin="0,6,0,0">
        <Button x:Name="Mic" Content="Mic off" Click="ToggleMic"/>
        <Button x:Name="Submit" DockPanel.Dock="Right" Background="{DynamicResource CoveAction}" Foreground="White" Content="Send" Padding="20,8" Click="Send"/>
@@ -50,5 +58,5 @@
     <TextBlock Grid.Row="2" Margin="2,10,0,0" FontSize="12" Foreground="{DynamicResource CoveMuted}" TextWrapping="Wrap" x:Name="Disclosure" Text="Codex can see window content and screenshots and control your desktop."/>
    </Grid>
   </Grid>
- </Border>
+ </c:Glass>
 </Window>

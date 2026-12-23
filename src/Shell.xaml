@@ -1,57 +1,41 @@
-<Window x:Class="Cove.Shell" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
- Title="Cove" Width="1090" Height="748" MinWidth="390" MinHeight="490" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{DynamicResource CoveText}" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+<Window x:Class="Cove.Shell" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:c="clr-namespace:Cove"
+ Title="Cove" Width="1110" Height="735" MinWidth="390" MinHeight="490" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{DynamicResource CoveText}" Background="{DynamicResource CovePaper}" UseLayoutRounding="True">
  <WindowChrome.WindowChrome><WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
- <Grid x:Name="Frame">
-  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
-  <DockPanel x:Name="Side" Width="234">
-   <StackPanel DockPanel.Dock="Top" Margin="14,0">
-    <StackPanel Orientation="Horizontal" Height="62" Margin="47,0,0,0">
-     <Image Source="mark.png" Width="32" Margin="0,0,8,2"/><TextBlock Text="Cove" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/>
-    </StackPanel>
-    <Button x:Name="NewChat" Background="{DynamicResource CoveNew}" BorderBrush="{DynamicResource CoveNewEdge}" Height="40" ToolTip="New chat   Ctrl+N">
-     <DockPanel Width="174"><ui:SymbolIcon Symbol="Compose20" FontSize="19" Margin="0,0,10,0"/><TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource CoveFaint}" FontSize="12" VerticalAlignment="Center">Ctrl N</TextBlock><TextBlock FontWeight="SemiBold">New chat</TextBlock></DockPanel>
-    </Button>
-    <TextBlock Text="Recent" Margin="10,28,0,10" FontSize="13" Foreground="{DynamicResource CoveMuted}" FontWeight="SemiBold"/>
-   </StackPanel>
-   <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="24,18"><ui:SymbolIcon Symbol="LockClosed20" FontSize="16" Foreground="{DynamicResource CoveMuted}"/><TextBlock Foreground="{DynamicResource CoveMuted}" FontSize="12" Margin="7,0">Saved on this PC</TextBlock></StackPanel>
-   <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="10,0,4,0"><StackPanel x:Name="Recents"/></ScrollViewer>
-  </DockPanel>
-  <Border Grid.Column="1" Background="{DynamicResource CovePaper}" CornerRadius="18,0,0,18" x:Name="Page" BorderBrush="{DynamicResource CoveRim}" BorderThickness="1">
+ <Grid x:Name="Frame" ClipToBounds="True">
+  <Image x:Name="Wallpaper" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False"/>
+  <Border x:Name="Veil" Background="{DynamicResource CovePaper}" IsHitTestVisible="False" Opacity=".54" Visibility="Collapsed"/>
+  <Grid>
+   <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Grid>
-    <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <DockPanel Margin="10,0,6,0">
-     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True" x:Name="SystemButtons">
-      <Button x:Name="Ghost" Width="40" Height="38" Margin="0,0,9,0" Padding="0" WindowChrome.IsHitTestVisibleInChrome="True">
-       <Viewbox Width="24" Height="24" IsHitTestVisible="False">
-        <Canvas Width="28" Height="28">
-         <Path Fill="{DynamicResource CoveGhost}" Data="M 4,22 C 5,19 4,15 5,11 C 5,5 9,2 14,2 C 20,2 23,6 23,12 Q 23,19 25,22 C 26,25 23,26 20,24 Q 18,22 16,24 Q 14,27 11,24 Q 9,22 7,24 C 4,26 3,25 4,22 Z"/>
-         <Ellipse Canvas.Left="9" Canvas.Top="10" Width="2.8" Height="4.2" Fill="{DynamicResource CoveGhostEye}"/>
-         <Ellipse Canvas.Left="16" Canvas.Top="10" Width="2.8" Height="4.2" Fill="{DynamicResource CoveGhostEye}"/>
-         <Path Stroke="{DynamicResource CoveGhostBlush}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 7.8,16 L 9.6,16 M 18.4,16 L 20.2,16"/>
-        </Canvas>
-       </Viewbox>
-      </Button>
-     </StackPanel>
-     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True" x:Name="Tools"/>
-    </DockPanel>
-    <ScrollViewer x:Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-     <StackPanel Margin="22,12,22,12"><StackPanel MaxWidth="698" x:Name="Transcript"/></StackPanel>
-    </ScrollViewer>
-    <Grid Grid.Row="1" x:Name="Home" IsHitTestVisible="False"/>
-    <StackPanel x:Name="Compose" Grid.Row="1" VerticalAlignment="Center" Margin="20,0,20,20">
-     <StackPanel x:Name="Hero" Margin="0,0,0,30">
-      <Image Source="mark.png" Width="76" RenderOptions.BitmapScalingMode="HighQuality"/>
-      <TextBlock Text="What's on your mind?" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="32" x:Name="Headline" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,0"/>
-     </StackPanel>
-     <Border MaxWidth="694" CornerRadius="21" Background="{DynamicResource CoveCompose}" BorderBrush="{DynamicResource CoveStroke}" BorderThickness="1" Padding="14,15,12,12">
-      <Border.Effect><DropShadowEffect BlurRadius="26" ShadowDepth="5" Direction="270" Color="#36517E" Opacity=".12"/></Border.Effect>
-      <StackPanel>
-       <Grid Margin="4,0,4,12">
-        <TextBlock x:Name="Hint" Foreground="{DynamicResource CoveHint}" FontSize="16" Margin="3,1" Text="Message Cove…" IsHitTestVisible="False"/>
-        <TextBox Style="{x:Null}" x:Name="Input" AutomationProperties.Name="Message Cove" Background="Transparent" Foreground="{DynamicResource CoveBody}" CaretBrush="{DynamicResource CoveAccent}" BorderThickness="0" FontSize="16" MinHeight="38" MaxHeight="114" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" AcceptsReturn="True"/>
-       </Grid>
-       <DockPanel>
-        <Button DockPanel.Dock="Right" x:Name="Send" Background="{DynamicResource CoveAction}" Foreground="White" Width="36" Height="36" Padding="0" ToolTip="Send   Enter">
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="19,0,0,2">
+     <Image Source="mark.png" Width="41" Margin="0,0,6,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <TextBlock Text="Cove" FontSize="21" FontWeight="Medium" VerticalAlignment="Center"/>
+     <Border Width="1" Height="18" Background="{DynamicResource CoveStroke}" Margin="16,0,6,0"/>
+     <Button x:Name="SidebarButton" WindowChrome.IsHitTestVisibleInChrome="True" Width="38" Height="38" Padding="0" ToolTip="History   Ctrl+B" AutomationProperties.Name="Toggle sidebar">
+      <ui:SymbolIcon Symbol="Navigation20" FontSize="19" IsHitTestVisible="False"/>
+     </Button>
+    </StackPanel>
+    <TextBlock x:Name="ChatTitle" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource CoveMuted}" FontSize="15"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True" x:Name="SystemButtons"/>
+   </Grid>
+   <ScrollViewer x:Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="22,14,22,14"><StackPanel MaxWidth="754" x:Name="Transcript"/></StackPanel>
+   </ScrollViewer>
+   <StackPanel x:Name="Compose" Grid.Row="1" VerticalAlignment="Center" Margin="16,0,16,18">
+    <StackPanel x:Name="Hero" Margin="0,0,0,44">
+     <Image x:Name="Emblem" Source="mark.png" Width="136" Margin="0,-12,0,-4" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin=".5,.5"/>
+     <TextBlock Text="What’s on your mind?" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="35" x:Name="Headline" FontWeight="Normal" HorizontalAlignment="Center"/>
+    </StackPanel>
+    <c:Glass x:Name="Lens" MaxWidth="754" CornerRadius="32" Scene="{Binding ElementName=Wallpaper}" Background="{DynamicResource CoveCompose}" Padding="17,15,16,13">
+     <StackPanel>
+      <Grid Margin="5,0,4,9">
+       <TextBlock x:Name="Hint" Foreground="{DynamicResource CoveHint}" FontSize="17" Margin="3,1" Text="Message Cove…" IsHitTestVisible="False"/>
+       <TextBox Style="{x:Null}" x:Name="Input" AutomationProperties.Name="Message Cove" Background="Transparent" Foreground="{DynamicResource CoveBody}" CaretBrush="{DynamicResource CoveAccent}" BorderThickness="0" FontSize="17" MinHeight="40" MaxHeight="114" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" AcceptsReturn="True"/>
+      </Grid>
+      <Border Height="1" Background="{DynamicResource CoveStroke}" Margin="2,0,2,10"/>
+      <DockPanel LastChildFill="False">
+       <StackPanel x:Name="ChatTools" DockPanel.Dock="Left" Orientation="Horizontal" Visibility="Collapsed"/>
+        <Button DockPanel.Dock="Right" x:Name="Send" Background="{DynamicResource CoveAction}" Foreground="White" Width="38" Height="38" BorderBrush="{DynamicResource CoveAccent}" Padding="0" ToolTip="Send   Enter">
          <Button.Resources>
           <ControlTemplate x:Key="StopReply" TargetType="Button">
            <Grid Background="Transparent">
@@ -60,16 +44,16 @@
                        HorizontalAlignment="Center" VerticalAlignment="Center" SnapsToDevicePixels="True"/>
            </Grid>
            <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Disc" Property="Stroke" Value="#859ACD"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Disc" Property="Stroke" Value="{DynamicResource CoveAccent}"/></Trigger>
             <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".65"/></Trigger>
            </ControlTemplate.Triggers>
           </ControlTemplate>
          </Button.Resources>
         </Button>
-        <Button DockPanel.Dock="Right" x:Name="Globe" Height="36" Padding="8,0" Margin="0,0,6,0" ToolTip="Search the web once   Ctrl+K" AutomationProperties.Name="Preview web search">
-         <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Globe20" FontSize="18" Foreground="{DynamicResource CoveLink}"/><TextBlock x:Name="WebLabel" Text="Search web" FontSize="13" Foreground="{DynamicResource CoveLink}" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
+        <Button DockPanel.Dock="Left" x:Name="Globe" Height="36" Padding="8,0" Margin="0,0,6,0" ToolTip="Search the web once   Ctrl+K" AutomationProperties.Name="Preview web search">
+         <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Globe20" FontSize="21" Foreground="{DynamicResource CoveLabel}"/><TextBlock x:Name="WebLabel" Text="Search web" FontSize="15" Foreground="{DynamicResource CoveLabel}" Margin="6,0,0,0" VerticalAlignment="Center"/></StackPanel>
         </Button>
-        <Button x:Name="Picker" HorizontalAlignment="Left" ToolTip="Choose model   Ctrl+L" Padding="6,5"/>
+        <Button x:Name="Picker" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,10,0" Background="{DynamicResource CoveChip}" BorderBrush="{DynamicResource CoveChipEdge}" ToolTip="Choose model   Ctrl+L" Padding="6,5"/>
        </DockPanel>
        <TextBlock x:Name="SourceHint" Visibility="Collapsed" TextWrapping="Wrap" Margin="6,7,6,0" FontSize="12" Foreground="{DynamicResource CoveMuted}"/>
        <Border x:Name="WebPanel" Visibility="Collapsed" Background="{DynamicResource CoveCode}" CornerRadius="12" Padding="12" Margin="0,9,0,0">
@@ -95,8 +79,8 @@
               <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CoveAction}"/>
               <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
              </Trigger>
-             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CoveLink}"/></Trigger>
-             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CoveLink}"/></Trigger>
+             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CoveLabel}"/></Trigger>
+             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource CoveLabel}"/></Trigger>
             </ControlTemplate.Triggers>
            </ControlTemplate>
           </CheckBox.Template>
@@ -111,15 +95,56 @@
          </DockPanel>
         </StackPanel></ScrollViewer>
        </Border>
-      </StackPanel>
-     </Border>
-     <WrapPanel x:Name="Ideas" HorizontalAlignment="Center" Margin="0,18,0,0"/>
-     <TextBlock x:Name="Notice" HorizontalAlignment="Center" Margin="0,8,0,0" Foreground="{DynamicResource CoveError}" TextWrapping="Wrap" FontSize="13"/>
+     </StackPanel>
+    </c:Glass>
+    <WrapPanel x:Name="Ideas" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+    <TextBlock x:Name="Notice" HorizontalAlignment="Center" Margin="0,8,0,0" Foreground="{DynamicResource CoveError}" TextWrapping="Wrap" FontSize="13"/>
+   </StackPanel>
+   <c:Glass Grid.Row="3" Scene="{Binding ElementName=Wallpaper}" x:Name="Footer" HorizontalAlignment="Center" CornerRadius="26" Background="{DynamicResource CoveCompose}" Margin="0,4,0,43" Padding="18,7">
+    <StackPanel x:Name="Tools" TextElement.FontSize="15" Orientation="Horizontal">
+     <Button x:Name="NewChat" ToolTip="New chat   Ctrl+N" AutomationProperties.Name="New chat">
+      <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="Add20" FontSize="19"/><TextBlock Margin="7,0,0,0" VerticalAlignment="Center" x:Name="NewLabel" Text="New chat"/></StackPanel>
+     </Button>
+     <Button x:Name="History" Margin="19,0" ToolTip="History   Ctrl+B" AutomationProperties.Name="History">
+      <StackPanel Orientation="Horizontal"><ui:SymbolIcon Symbol="History20" FontSize="18"/><TextBlock Margin="7,0,0,0" x:Name="HistoryLabel" Text="History"/></StackPanel>
+     </Button>
+     <Border Width="1" Height="20" Margin="0,0,12,0" Background="{DynamicResource CoveStroke}"/>
+     <Button x:Name="Launch" ToolTip="Open Terra" AutomationProperties.Name="Open Terra">
+      <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Wave}"/><TextBlock x:Name="TerraLabel" Margin="8,0,0,0" Text="Open Terra"/></StackPanel>
+     </Button>
+     <Button x:Name="Settings" Margin="19,0,0,0" ToolTip="Settings" AutomationProperties.Name="Settings">
+      <ui:SymbolIcon Symbol="Settings20" FontSize="18"/>
+     </Button>
     </StackPanel>
+   </c:Glass>
+   <Grid x:Name="Drawer" Visibility="Collapsed" Grid.Row="1" Grid.RowSpan="3" Background="#35000000">
+    <c:Glass x:Name="Side" Width="295" Margin="12,0,12,14" HorizontalAlignment="Left" CornerRadius="23" Padding="13" Background="{DynamicResource CoveGlass}">
+     <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="8,0,0,8">
+       <Button x:Name="Dismiss" DockPanel.Dock="Right" AutomationProperties.Name="Close panel" ToolTip="Close   Esc" Content="×" FontSize="19"/>
+       <TextBlock x:Name="DrawerTitle" Text="History" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="8,12">
+       <ui:SymbolIcon Symbol="LockClosed20" FontSize="16" Foreground="{DynamicResource CoveMuted}"/>
+       <TextBlock Foreground="{DynamicResource CoveMuted}" FontSize="12" Margin="7,0">Chats saved on this PC</TextBlock>
+      </StackPanel>
+      <Grid>
+      <ScrollViewer x:Name="HistoryList" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+       <StackPanel>
+        <Button x:Name="Fresh" Content="+    New chat" HorizontalContentAlignment="Left" Margin="0,0,0,8" Background="{DynamicResource CoveChip}" Padding="12,10"/>
+        <StackPanel x:Name="Recents"/>
+       </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="Preferences" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel>
+       <TextBlock Foreground="{DynamicResource CoveMuted}" FontSize="13" Margin="8,4,0,7">Appearance</TextBlock>
+       <Button x:Name="Ghost" Background="{DynamicResource CoveChip}" Padding="10,10" Margin="0,0,0,6"/>
+       <Button x:Name="MotionButton" Background="{DynamicResource CoveChip}" Padding="10,10"/>
+       <TextBlock x:Name="ShortcutHelp" TextWrapping="Wrap" Margin="9,18,0,0" LineHeight="25" Foreground="{DynamicResource CoveMuted}" FontSize="13"/>
+      </StackPanel></ScrollViewer>
+      </Grid>
+     </DockPanel>
+    </c:Glass>
    </Grid>
-  </Border>
-  <Button x:Name="SidebarButton" Grid.ColumnSpan="2" WindowChrome.IsHitTestVisibleInChrome="True" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,8,0,0" Width="44" Height="42" Padding="0" ToolTip="Toggle sidebar   Ctrl+B" AutomationProperties.Name="Toggle sidebar">
-   <ui:SymbolIcon Symbol="PanelLeft20" FontSize="20" IsHitTestVisible="False"/>
-  </Button>
+  </Grid>
  </Grid>
 </Window>

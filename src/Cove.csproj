@@ -16,6 +16,8 @@
     <PackageReference Include="Markdig" Version="1.6.0" />
     <None Update="Terra/bridge.py" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="mark.png" />
+    <Resource Include="night.png" />
+    <Resource Include="day.png" />
     <EmbeddedResource Include="References.json" />
   </ItemGroup>
   <PropertyGroup Condition="'$(Harness)' == 'true'">

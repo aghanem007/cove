@@ -99,7 +99,7 @@ public partial class Shell
             b.FocusVisualStyle = null;
             choices.Add(b); rows.Children.Add(b);
         }
-        menu.Child = new Border
+        menu.Child = new Glass
         {
             Background = Ink("Glass"),
             BorderBrush = Ink("Edge"),
